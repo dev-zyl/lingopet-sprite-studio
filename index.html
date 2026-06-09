@@ -209,6 +209,42 @@
             <!-- 控制底栏：参数微调 -->
             <div class="workspace-controls">
               
+              <!-- 切图动作网格规格区 -->
+              <div class="control-card">
+                <h3><span class="card-icon">📐</span>切图动作网格规格 (Grid Specification)</h3>
+                <div class="spec-select-row" style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
+                  <button id="spec-4-btn" class="spec-btn active" type="button" style="flex: 1 1 180px; padding: 10px; border-radius: 8px; background: rgba(6, 182, 212, 0.2); border: 1px solid var(--accent); color: white; cursor: pointer; font-weight: 600;">
+                    4 帧 (1*4 平铺)
+                  </button>
+                  <button id="spec-4-2x2-btn" class="spec-btn" type="button" style="flex: 1 1 180px; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted); cursor: pointer; font-weight: 500;">
+                    4 帧 (2*2 规格)
+                  </button>
+                  <button id="spec-8-btn" class="spec-btn" type="button" style="flex: 1 1 180px; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted); cursor: pointer; font-weight: 500;">
+                    8 帧 (2*4 规格)
+                  </button>
+                  <button id="spec-8-1x8-btn" class="spec-btn" type="button" style="flex: 1 1 180px; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted); cursor: pointer; font-weight: 500;">
+                    8 帧 (1*8 规格)
+                  </button>
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted); line-height: 1.5; background: rgba(6, 182, 212, 0.05); border: 1px dashed rgba(6, 182, 212, 0.2); border-radius: 6px; padding: 8px;">
+                  📌 <strong>对齐微调指南</strong>：网格完全固定，单帧大小为 <strong>192 x 208 px</strong>。鼠标左键直接<strong>在格子里拖动图片</strong>，转动<strong>鼠标滚轮缩放大小</strong>，可完美手动定位出对齐画面！
+                </div>
+
+                <!-- 隐藏的废弃节点，确保 main.ts 兼容性且不报错 -->
+                <div style="display: none !important;">
+                  <input type="number" id="cols-input" value="8" />
+                  <input type="number" id="rows-input" value="9" />
+                  <span id="grid-cell-size-text">单帧: 192 x 208 px</span>
+                  <h4 id="advanced-grid-toggle">高级网格微调 ▼</h4>
+                  <div id="advanced-grid-controls">
+                    <input type="number" id="offset-x" value="0" />
+                    <input type="number" id="offset-y" value="0" />
+                    <input type="number" id="gap-x" value="0" />
+                    <input type="number" id="gap-y" value="0" />
+                  </div>
+                </div>
+              </div>
+
               <!-- 抠图与橡皮擦工具区 -->
               <div class="control-card">
                 <h3><span class="card-icon">🧪</span>背景扣除与橡皮擦 (Eraser & Chroma Key)</h3>
@@ -270,36 +306,7 @@
                   </div>
                 </div>
 
-              </div>
-
-              <!-- 切图动作网格规格区 -->
-              <div class="control-card">
-                <h3><span class="card-icon">📐</span>切图动作网格规格 (Grid Specification)</h3>
-                <div class="spec-select-row" style="display: flex; gap: 8px; margin-bottom: 12px;">
-                  <button id="spec-4-btn" class="spec-btn active" type="button" style="flex: 1; padding: 10px; border-radius: 8px; background: rgba(6, 182, 212, 0.2); border: 1px solid var(--accent); color: white; cursor: pointer; font-weight: 600;">
-                    4 帧 (1*4 平铺)
-                  </button>
-                  <button id="spec-8-btn" class="spec-btn" type="button" style="flex: 1; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted); cursor: pointer; font-weight: 500;">
-                    8 帧 (2*4 规格)
-                  </button>
-                </div>
-                <div style="font-size: 11px; color: var(--text-muted); line-height: 1.5; background: rgba(6, 182, 212, 0.05); border: 1px dashed rgba(6, 182, 212, 0.2); border-radius: 6px; padding: 8px;">
-                  📌 <strong>对齐微调指南</strong>：网格完全固定，单帧大小为 <strong>192 x 208 px</strong>。鼠标左键直接<strong>在格子里拖动图片</strong>，转动<strong>鼠标滚轮缩放大小</strong>，可完美手动定位出对齐画面！
-                </div>
-                
-                <!-- 隐藏的废弃节点，确保 main.ts 兼容性且不报错 -->
-                <div style="display: none !important;">
-                  <input type="number" id="cols-input" value="8" />
-                  <input type="number" id="rows-input" value="9" />
-                  <span id="grid-cell-size-text">单帧: 192 x 208 px</span>
-                  <h4 id="advanced-grid-toggle">高级网格微调 ▼</h4>
-                  <div id="advanced-grid-controls">
-                    <input type="number" id="offset-x" value="0" />
-                    <input type="number" id="offset-y" value="0" />
-                    <input type="number" id="gap-x" value="0" />
-                    <input type="number" id="gap-y" value="0" />
-                  </div>
-                </div>
+                <div id="inline-export-actions-slot" class="inline-export-actions-slot"></div>
               </div>
 
             </div>
@@ -384,6 +391,63 @@
               <div class="info-tag-mini" style="display: none !important;">
                 <span id="export-info-text">当前共切出 0 帧</span>
               </div>
+            </div>
+
+            <div class="publish-card">
+              <div class="publish-card-header">
+                <div>
+                  <h3>导入桌宠 App 并发布</h3>
+                  <p>自动处理绿幕动作图，发布到创意工坊后拉起 LingoPet 写入本地动作。</p>
+                </div>
+                <span id="publish-count-badge">0</span>
+              </div>
+
+              <div class="publish-fields">
+                <label>
+                  <span>目标桌宠 ID</span>
+                  <input id="publish-pet-id-input" type="text" placeholder="例如 nahida" autocomplete="off" />
+                </label>
+                <label>
+                  <span>动作模式</span>
+                  <select id="publish-action-type-select">
+                    <option value="focus">专注模式</option>
+                    <option value="music">音乐律动</option>
+                    <option value="merit">功德模式</option>
+                  </select>
+                </label>
+                <label>
+                  <span>作者</span>
+                  <input id="publish-author-input" type="text" placeholder="匿名创作者" autocomplete="off" />
+                </label>
+                <label>
+                  <span>动作标题</span>
+                  <input id="publish-title-input" type="text" placeholder="默认使用文件名或桌宠+模式" autocomplete="off" />
+                </label>
+              </div>
+
+              <label class="publish-description-field">
+                <span>描述</span>
+                <textarea id="publish-description-input" rows="2" placeholder="可选，作为创意工坊动作描述"></textarea>
+              </label>
+
+              <div class="publish-actions">
+                <button id="add-current-action-btn" class="publish-action-btn" type="button" disabled>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                  <span>加入当前工作台动作</span>
+                </button>
+                <button id="batch-import-actions-btn" class="publish-action-btn secondary" type="button">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
+                  <span>批量导入动作图</span>
+                </button>
+              </div>
+
+              <input id="batch-action-files-input" type="file" accept="image/*" multiple hidden />
+              <div id="publish-items-list" class="publish-items-list"></div>
+              <p id="publish-status-text" class="publish-status-text"></p>
+
+              <button id="publish-actions-btn" class="publish-submit-btn" type="button" disabled>
+                <span>发布并导入 LingoPet</span>
+              </button>
             </div>
 
             <!-- 使用说明小贴士 -->

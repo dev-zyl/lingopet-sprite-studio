@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LingoPet 创意工坊管理</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Noto+Sans+SC:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="admin-app">
+      <header class="admin-header">
+        <div>
+          <p class="eyebrow">LingoPet Workshop</p>
+          <h1>创意工坊数据管理</h1>
+        </div>
+        <a class="studio-link" href="/">返回 Studio</a>
+      </header>
+
+      <section class="toolbar" aria-label="管理工具栏">
+        <label class="token-field">
+          <span>管理 Token</span>
+          <input id="admin-token-input" type="password" autocomplete="off" placeholder="输入 WORKSHOP_ADMIN_TOKEN" />
+        </label>
+        <label>
+          <span>搜索</span>
+          <input id="search-input" type="search" placeholder="标题 / 作者 / petId" />
+        </label>
+        <label>
+          <span>动作模式</span>
+          <select id="action-filter">
+            <option value="all">全部</option>
+            <option value="focus">专注模式</option>
+            <option value="music">音乐律动</option>
+            <option value="merit">功德模式</option>
+          </select>
+        </label>
+        <label>
+          <span>状态</span>
+          <select id="status-filter">
+            <option value="all">全部</option>
+            <option value="published">已发布</option>
+            <option value="hidden">已隐藏</option>
+          </select>
+        </label>
+        <button id="refresh-btn" class="primary-button" type="button">刷新列表</button>
+        <button id="cleanup-handoffs-btn" class="secondary-button" type="button">清理 handoffs</button>
+      </section>
+
+      <section class="summary-strip" aria-live="polite">
+        <div>
+          <strong id="total-count">0</strong>
+          <span>总动作</span>
+        </div>
+        <div>
+          <strong id="visible-count">0</strong>
+          <span>当前显示</span>
+        </div>
+        <p id="status-text">等待加载创意工坊数据。</p>
+      </section>
+
+      <main id="items-grid" class="items-grid"></main>
+    </div>
+    <script type="module" src="/src/admin.ts"></script>
+  </body>
+</html>

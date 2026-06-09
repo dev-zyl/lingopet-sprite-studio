@@ -53,6 +53,8 @@ const dropZone = document.getElementById("drop-zone") as HTMLElement;
 const fileInput = document.getElementById("file-input") as HTMLInputElement;
 const workspace = document.getElementById("workspace") as HTMLElement;
 const canvasWrapper = document.querySelector(".canvas-wrapper") as HTMLElement;
+const workspaceTopBar = document.querySelector(".workspace-top-bar") as HTMLElement;
+const workspaceControls = document.querySelector(".workspace-controls") as HTMLElement;
 const mainCanvas = document.getElementById("main-canvas") as HTMLCanvasElement;
 const gridCanvas = document.getElementById("grid-canvas") as HTMLCanvasElement;
 const brushPreview = document.getElementById("brush-preview") as HTMLElement;
@@ -84,10 +86,96 @@ const previewCanvas = document.getElementById("preview-canvas") as HTMLCanvasEle
 const copySheetBtn = document.getElementById("copy-sheet-btn") as HTMLButtonElement;
 const exportSheetBtn = document.getElementById("export-sheet-btn") as HTMLButtonElement;
 const exportZipBtn = document.getElementById("export-zip-btn") as HTMLButtonElement;
+const publishPetIdInput = document.getElementById("publish-pet-id-input") as HTMLInputElement;
+const publishActionTypeSelect = document.getElementById("publish-action-type-select") as HTMLSelectElement;
+const publishAuthorInput = document.getElementById("publish-author-input") as HTMLInputElement;
+const publishTitleInput = document.getElementById("publish-title-input") as HTMLInputElement;
+const publishDescriptionInput = document.getElementById("publish-description-input") as HTMLTextAreaElement;
+const addCurrentActionBtn = document.getElementById("add-current-action-btn") as HTMLButtonElement;
+const batchImportActionsBtn = document.getElementById("batch-import-actions-btn") as HTMLButtonElement;
+const batchActionFilesInput = document.getElementById("batch-action-files-input") as HTMLInputElement;
+const publishItemsList = document.getElementById("publish-items-list") as HTMLDivElement;
+const publishStatusText = document.getElementById("publish-status-text") as HTMLParagraphElement;
+const publishActionsBtn = document.getElementById("publish-actions-btn") as HTMLButtonElement;
+const publishCountBadge = document.getElementById("publish-count-badge") as HTMLSpanElement;
+const inlineExportActionsSlot = document.getElementById("inline-export-actions-slot") as HTMLDivElement | null;
+
+const exportActions = document.querySelector(".export-actions");
+if (inlineExportActionsSlot && exportActions) {
+  inlineExportActionsSlot.append(exportActions);
+  document.querySelector(".export-card")?.classList.add("export-card-empty");
+}
+document.querySelector(".publish-card-header h3")!.textContent = "动作发布";
+document.querySelector(".publish-card-header p")!.textContent = "上方队列用于批量动作；下方信息用于当前工作台单张动作。";
+copySheetBtn.querySelector("strong")!.textContent = "一键复制";
+exportSheetBtn.querySelector("strong")!.textContent = "导出动作";
+exportZipBtn.querySelector("strong")!.textContent = "逐帧导出";
+addCurrentActionBtn.querySelector("span")!.textContent = "添加到发布列表";
+batchImportActionsBtn.querySelector("span")!.textContent = "批量导入";
+publishActionsBtn.querySelector("span")!.textContent = "导入到 LingoPet";
+const publishActionsRow = document.querySelector(".publish-actions");
+const publishFields = document.querySelector(".publish-fields");
+if (publishActionsRow && publishFields) {
+  publishActionsRow.replaceChildren(batchImportActionsBtn, publishActionsBtn, addCurrentActionBtn);
+  const queueLabel = document.createElement("div");
+  queueLabel.className = "publish-section-label publish-queue-label";
+  queueLabel.textContent = "批量动作队列";
+  publishItemsList.before(queueLabel);
+  const fieldsLabel = document.createElement("div");
+  fieldsLabel.className = "publish-section-label publish-current-label";
+  fieldsLabel.textContent = "当前工作台动作信息";
+  publishFields.before(fieldsLabel);
+}
 
 // 📐 规格选择按钮获取
+addCurrentActionBtn.querySelector("span")!.textContent = "添加到发布列表";
+const emptyActionOption = document.createElement("option");
+emptyActionOption.value = "";
+emptyActionOption.textContent = "请选择";
+publishActionTypeSelect.prepend(emptyActionOption);
+publishActionTypeSelect.value = "";
+const syncToLingoPetBtn = document.createElement("button");
+syncToLingoPetBtn.id = "sync-to-lingopet-btn";
+syncToLingoPetBtn.className = "publish-submit-btn secondary-sync";
+syncToLingoPetBtn.type = "button";
+syncToLingoPetBtn.innerHTML = `<span>导入并发布</span>`;
+publishActionsRow?.append(syncToLingoPetBtn);
+
+const toggleToolsBtn = document.createElement("button");
+toggleToolsBtn.id = "toggle-tools-btn";
+toggleToolsBtn.className = "action-btn";
+toggleToolsBtn.type = "button";
+toggleToolsBtn.setAttribute("aria-pressed", "false");
+toggleToolsBtn.innerHTML = `<span>隐藏工具面板</span>`;
+workspaceTopBar.insertBefore(toggleToolsBtn, workspaceTopBar.querySelector(".history-controls"));
+toggleToolsBtn.addEventListener("click", () => {
+  const collapsed = workspace.classList.toggle("tools-collapsed");
+  toggleToolsBtn.setAttribute("aria-pressed", String(collapsed));
+  toggleToolsBtn.querySelector("span")!.textContent = collapsed ? "显示工具面板" : "隐藏工具面板";
+  requestAnimationFrame(resizeWorkspace);
+});
+
 const spec4Btn = document.getElementById("spec-4-btn") as HTMLButtonElement;
+const spec42x2Btn = document.getElementById("spec-4-2x2-btn") as HTMLButtonElement;
 const spec8Btn = document.getElementById("spec-8-btn") as HTMLButtonElement;
+const spec81x8Btn = document.getElementById("spec-8-1x8-btn") as HTMLButtonElement;
+if (publishActionsRow && publishFields) {
+  publishActionsRow.replaceChildren(batchImportActionsBtn, publishActionsBtn);
+  publishActionsRow.append(syncToLingoPetBtn);
+  const topWorkflow = document.createElement("div");
+  topWorkflow.className = "top-workflow";
+  const specSwitcher = document.createElement("div");
+  specSwitcher.className = "top-spec-switcher";
+  specSwitcher.title = "切图动作网格规格";
+  specSwitcher.append(spec4Btn, spec42x2Btn, spec81x8Btn, spec8Btn);
+  topWorkflow.append(specSwitcher);
+  workspaceTopBar.insertBefore(topWorkflow, workspaceTopBar.querySelector(".history-controls"));
+  const currentActionPanel = document.createElement("div");
+  currentActionPanel.className = "control-card current-action-tool-card";
+  currentActionPanel.innerHTML = `<h3><span class="card-icon">+</span>当前工作台动作信息</h3>`;
+  currentActionPanel.append(publishFields, publishDescriptionInput.closest("label")!, addCurrentActionBtn);
+  workspaceControls.append(currentActionPanel);
+}
 
 // ── 撤销/重做历史管理器 ──
 class HistoryManager {
@@ -189,9 +277,85 @@ let canvasDragStartX = 0;
 let canvasDragStartY = 0;
 let startPanX = 0;
 let startPanY = 0;
+let selectedFrameIdx = 0;
 
 let currentMode = "focus";
 let currentStyle = "pixel";
+
+type ActionType = "focus" | "music" | "merit";
+const ACTION_TYPES = ["focus", "music", "merit"] as const;
+type PublishStatus = "ready" | "processing" | "published" | "error";
+
+interface PublishItem {
+  id: string;
+  file?: File;
+  fileName: string;
+  petId: string;
+  actionType: ActionType;
+  title: string;
+  author: string;
+  promptUsed: string;
+  framesCount: 4 | 8;
+  frameDuration: number;
+  imageBufferBase64: string;
+  previewUrl: string;
+  sheetDataUrl: string;
+  workspaceDataUrl: string;
+  workspaceSpecKey: GridSpecKey;
+  chromaColor: [number, number, number] | null;
+  chromaTolerance: number;
+  chromaFeather: number;
+  status: PublishStatus;
+  error: string;
+  specKey: GridSpecKey;
+}
+
+interface ProcessedActionImage {
+  canvas: HTMLCanvasElement;
+  framesCount: 4 | 8;
+  specKey: GridSpecKey;
+  chromaColor: [number, number, number] | null;
+  chromaTolerance: number;
+  chromaFeather: number;
+  warning: string;
+}
+
+interface FrameExtraction {
+  canvas: HTMLCanvasElement;
+  bbox: Bounds | null;
+  lowerCenterX: number;
+}
+
+interface Bounds {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+interface ShareResponse {
+  success: boolean;
+  items?: unknown[];
+  importManifestUrl?: string;
+  openAppUrl?: string;
+  error?: string;
+}
+
+const WORKSHOP_SHARE_API = import.meta.env.VITE_WORKSHOP_SHARE_API || "https://api.lingopet.xyz/api/share";
+const ACTION_FRAME_DURATIONS: Record<ActionType, number> = {
+  focus: 300,
+  music: 140,
+  merit: 150,
+};
+const ACTION_LABELS: Record<ActionType, string> = {
+  focus: "专注模式",
+  music: "音乐律动",
+  merit: "功德模式",
+};
+const publishItems: PublishItem[] = [];
+let publishSeq = 0;
+let activePublishItemId = "";
+let suppressPublishSync = false;
 
 // 🎯 4帧 与 8帧 固定规格平移缩放状态数据结构
 interface FrameTransform {
@@ -199,7 +363,22 @@ interface FrameTransform {
   y: number;
   scale: number;
 }
-let currentSpec: 4 | 8 = 4; 
+type GridSpecKey = "4-1x4" | "4-2x2" | "8-2x4" | "8-1x8";
+
+interface GridSpec {
+  frameCount: 4 | 8;
+  cols: number;
+  rows: number;
+}
+
+const GRID_SPECS: Record<GridSpecKey, GridSpec> = {
+  "4-1x4": { frameCount: 4, cols: 4, rows: 1 },
+  "4-2x2": { frameCount: 4, cols: 2, rows: 2 },
+  "8-2x4": { frameCount: 8, cols: 4, rows: 2 },
+  "8-1x8": { frameCount: 8, cols: 8, rows: 1 },
+};
+
+let currentSpec: GridSpecKey = "4-1x4";
 let transforms: FrameTransform[] = [];
 
 // 拖动图片交互临时状态
@@ -211,6 +390,39 @@ let startTransformX = 0;
 let startTransformY = 0;
 
 const frameOffsets: Record<number, { x: number; y: number }> = {};
+
+function getCurrentGridSpec(): GridSpec {
+  return GRID_SPECS[currentSpec];
+}
+
+function getFrameCount(): number {
+  return getCurrentGridSpec().frameCount;
+}
+
+function getFramePosition(idx: number): { col: number; row: number; gx: number; gy: number } {
+  const cols = getCurrentGridSpec().cols;
+  const col = idx % cols;
+  const row = Math.floor(idx / cols);
+  return {
+    col,
+    row,
+    gx: col * 192,
+    gy: row * 208,
+  };
+}
+
+function getFrameIndexAt(mx: number, my: number): number | null {
+  const spec = getCurrentGridSpec();
+  const col = Math.floor(mx / 192);
+  const row = Math.floor(my / 208);
+  if (col < 0 || col >= spec.cols || row < 0 || row >= spec.rows) return null;
+  const idx = row * spec.cols + col;
+  return idx >= 0 && idx < spec.frameCount ? idx : null;
+}
+
+function getSourceGridSpec(): GridSpec {
+  return getCurrentGridSpec();
+}
 
 // ── AIGC API 配置与大模型生成交互 ──
 
@@ -343,6 +555,7 @@ modeButtons.forEach((btn) => {
     modeButtons.forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     currentMode = btn.dataset.mode || "focus";
+    publishActionTypeSelect.value = currentMode;
     updatePrompt();
   });
 });
@@ -674,6 +887,7 @@ resetBtn.addEventListener("click", () => {
   exportSheetBtn.setAttribute("disabled", "true");
   copySheetBtn.setAttribute("disabled", "true");
   exportZipBtn.setAttribute("disabled", "true");
+  addCurrentActionBtn.setAttribute("disabled", "true");
 });
 
 function handleFile(file: File) {
@@ -686,7 +900,9 @@ function handleFile(file: File) {
   reader.onload = (e) => {
     const img = new Image();
     img.onload = () => {
+      setGridSpecSilently(detectGridSpecFromImage(img));
       rawImage = img;
+      clearCurrentActionFields();
       initWorkspace();
     };
     img.src = e.target?.result as string;
@@ -708,7 +924,6 @@ function initWorkspace() {
 
   const w = rawImage.naturalWidth;
   const h = rawImage.naturalHeight;
-  const aspect = w / h;
 
   // 1. 初始化原图离屏 Canvas
   rawCanvas.width = w;
@@ -717,8 +932,9 @@ function initWorkspace() {
   rCtx.drawImage(rawImage, 0, 0);
 
   // 2. 根据规格固定画布尺寸与相对定位外容器盒尺寸
-  mainCanvas.width = 768;
-  mainCanvas.height = currentSpec === 8 ? 416 : 208;
+  const spec = getCurrentGridSpec();
+  mainCanvas.width = spec.cols * 192;
+  mainCanvas.height = spec.rows * 208;
 
   const container = document.getElementById("canvas-container");
   if (container) {
@@ -727,8 +943,9 @@ function initWorkspace() {
   }
 
   // 计算单帧切片物理大小，以建立高精度独立的局部擦除蒙版
-  let sourceCols = (currentSpec === 4) ? 4 : (aspect >= 3.0 ? 8 : 4);
-  let sourceRows = (currentSpec === 4) ? 1 : (aspect >= 3.0 ? 1 : 2);
+  const sourceSpec = getSourceGridSpec();
+  let sourceCols = sourceSpec.cols;
+  let sourceRows = sourceSpec.rows;
   const singleW = w / sourceCols;
   const singleH = h / sourceRows;
 
@@ -736,8 +953,9 @@ function initWorkspace() {
   eraserMaskCanvases = [];
   maskHistory = [];
   lastActiveFrameIdx = 0;
+  selectedFrameIdx = 0;
 
-  for (let i = 0; i < currentSpec; i++) {
+  for (let i = 0; i < getFrameCount(); i++) {
     const mask = document.createElement("canvas");
     mask.width = singleW;
     mask.height = singleH;
@@ -764,6 +982,7 @@ function initWorkspace() {
   exportSheetBtn.removeAttribute("disabled");
   copySheetBtn.removeAttribute("disabled");
   exportZipBtn.removeAttribute("disabled");
+  addCurrentActionBtn.removeAttribute("disabled");
 
   // 3. 自适应居中初始化各格子变型数据
   initTransforms();
@@ -773,6 +992,7 @@ function initWorkspace() {
 
   // 动态创建每一帧的缩放输入微控制浮层
   createFrameControlBadges();
+  drawWorkspaceGrid();
 
   currentFrameIndex = 0;
   startAnimationLoop();
@@ -788,10 +1008,10 @@ function initTransforms() {
   transforms = [];
   const w = rawImage.naturalWidth;
   const h = rawImage.naturalHeight;
-  const aspect = w / h;
 
-  let sourceCols = (currentSpec === 4) ? 4 : (aspect >= 3.0 ? 8 : 4);
-  let sourceRows = (currentSpec === 4) ? 1 : (aspect >= 3.0 ? 1 : 2);
+  const sourceSpec = getSourceGridSpec();
+  let sourceCols = sourceSpec.cols;
+  let sourceRows = sourceSpec.rows;
   const singleW = w / sourceCols;
   const singleH = h / sourceRows;
 
@@ -799,7 +1019,7 @@ function initTransforms() {
   const scaleY = 208 / singleH;
   const initialScale = Math.min(scaleX, scaleY, 1.0);
 
-  for (let i = 0; i < currentSpec; i++) {
+  for (let i = 0; i < getFrameCount(); i++) {
     const initT = getInitialTxTy(i, initialScale);
     transforms.push({
       x: initT.x,
@@ -810,28 +1030,20 @@ function initTransforms() {
 }
 
 function getSourceFrameGeometry(idx: number): { sx: number; sy: number; singleW: number; singleH: number } | null {
-  if (!rawImage || idx < 0 || idx >= currentSpec) return null;
+  if (!rawImage || idx < 0 || idx >= getFrameCount()) return null;
 
   const w = rawImage.naturalWidth;
   const h = rawImage.naturalHeight;
-  const aspect = w / h;
-  const sourceCols = currentSpec === 4 ? 4 : (aspect >= 3.0 ? 8 : 4);
-  const sourceRows = currentSpec === 4 ? 1 : (aspect >= 3.0 ? 1 : 2);
+  const sourceSpec = getSourceGridSpec();
+  const sourceCols = sourceSpec.cols;
+  const sourceRows = sourceSpec.rows;
   const singleW = w / sourceCols;
   const singleH = h / sourceRows;
 
   let srcCol: number;
   let srcRow: number;
-  if (currentSpec === 4) {
-    srcCol = idx;
-    srcRow = 0;
-  } else if (sourceCols === 8) {
-    srcCol = idx;
-    srcRow = 0;
-  } else {
-    srcCol = idx % 4;
-    srcRow = Math.floor(idx / 4);
-  }
+  srcCol = idx % sourceCols;
+  srcRow = Math.floor(idx / sourceCols);
 
   return {
     sx: srcCol * singleW,
@@ -914,44 +1126,47 @@ function processChromaKey(pushToHistory = false) {
 
   // 触发多格子独立渲染与复合网格重画
   drawWorkspace();
+  void syncActivePublishItemFromWorkspace();
 }
 
 // ── 📐 规格按钮切换绑定 ──
-spec4Btn.addEventListener("click", () => {
-  if (currentSpec === 4) return;
-  currentSpec = 4;
-  spec4Btn.classList.add("active");
-  spec4Btn.style.background = "rgba(6, 182, 212, 0.2)";
-  spec4Btn.style.borderColor = "var(--accent)";
-  spec4Btn.style.color = "white";
-  
-  spec8Btn.classList.remove("active");
-  spec8Btn.style.background = "rgba(255,255,255,0.05)";
-  spec8Btn.style.borderColor = "rgba(255,255,255,0.1)";
-  spec8Btn.style.color = "var(--text-muted)";
-  
-  if (rawImage) {
-    initWorkspace();
-  }
-});
+function updateSpecButtonStyles() {
+  const buttons: Array<[GridSpecKey, HTMLButtonElement]> = [
+    ["4-1x4", spec4Btn],
+    ["4-2x2", spec42x2Btn],
+    ["8-2x4", spec8Btn],
+    ["8-1x8", spec81x8Btn],
+  ];
 
-spec8Btn.addEventListener("click", () => {
-  if (currentSpec === 8) return;
-  currentSpec = 8;
-  spec8Btn.classList.add("active");
-  spec8Btn.style.background = "rgba(6, 182, 212, 0.2)";
-  spec8Btn.style.borderColor = "var(--accent)";
-  spec8Btn.style.color = "white";
-  
-  spec4Btn.classList.remove("active");
-  spec4Btn.style.background = "rgba(255,255,255,0.05)";
-  spec4Btn.style.borderColor = "rgba(255,255,255,0.1)";
-  spec4Btn.style.color = "var(--text-muted)";
-  
+  for (const [specKey, button] of buttons) {
+    const isActive = currentSpec === specKey;
+    button.classList.toggle("active", isActive);
+    button.style.background = isActive ? "rgba(6, 182, 212, 0.2)" : "rgba(255,255,255,0.05)";
+    button.style.borderColor = isActive ? "var(--accent)" : "rgba(255,255,255,0.1)";
+    button.style.color = isActive ? "white" : "var(--text-muted)";
+    button.style.fontWeight = isActive ? "600" : "500";
+  }
+}
+
+function setGridSpec(spec: GridSpecKey) {
+  if (currentSpec === spec) return;
+  currentSpec = spec;
+  updateSpecButtonStyles();
+
   if (rawImage) {
     initWorkspace();
   }
-});
+}
+
+function setGridSpecSilently(spec: GridSpecKey): void {
+  currentSpec = spec;
+  updateSpecButtonStyles();
+}
+
+spec4Btn.addEventListener("click", () => setGridSpec("4-1x4"));
+spec42x2Btn.addEventListener("click", () => setGridSpec("4-2x2"));
+spec8Btn.addEventListener("click", () => setGridSpec("8-2x4"));
+spec81x8Btn.addEventListener("click", () => setGridSpec("8-1x8"));
 
 // ── 6. 吸色点选 (逆向投影公式) ──
 mainCanvas.addEventListener("click", (e) => {
@@ -963,14 +1178,10 @@ mainCanvas.addEventListener("click", (e) => {
   const mx = (e.clientX - rect.left) * scaleX;
   const my = (e.clientY - rect.top) * scaleY;
 
-  const col = Math.floor(mx / 192);
-  const row = Math.floor(my / 208);
-  if (col < 0 || col >= 4) return;
-  const idx = currentSpec === 8 ? (row * 4 + col) : col;
-  if (idx < 0 || idx >= currentSpec) return;
+  const idx = getFrameIndexAt(mx, my);
+  if (idx === null) return;
 
-  const gx = (idx % 4) * 192;
-  const gy = Math.floor(idx / 4) * 208;
+  const { gx, gy } = getFramePosition(idx);
   const centerX = gx + 96;
   const centerY = gy + 104;
   const t = transforms[idx];
@@ -997,6 +1208,12 @@ mainCanvas.addEventListener("click", (e) => {
 
     colorPreviewBlock.style.backgroundColor = `rgb(${targetColor[0]}, ${targetColor[1]}, ${targetColor[2]})`;
     colorRgbText.textContent = `rgb(${targetColor[0]}, ${targetColor[1]}, ${targetColor[2]})`;
+    toleranceSlider.value = "168";
+    toleranceVal.textContent = "168";
+    featherSlider.value = "2";
+    featherVal.textContent = "2";
+    processChromaKey(false);
+    void syncActivePublishItemFromWorkspace();
   }
 
   isPickerActive = false;
@@ -1070,6 +1287,44 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
+window.addEventListener("keydown", (e) => {
+  if (!rawImage) return;
+  const activeEl = document.activeElement;
+  if (activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA" || activeEl.tagName === "SELECT")) return;
+  const key = e.key.toLowerCase();
+  if (e.ctrlKey && ["arrowleft", "a", "arrowright", "d", "arrowup", "w", "arrowdown", "s"].includes(key)) {
+    e.preventDefault();
+    const spec = getCurrentGridSpec();
+    const col = selectedFrameIdx % spec.cols;
+    const row = Math.floor(selectedFrameIdx / spec.cols);
+    let nextCol = col;
+    let nextRow = row;
+    if (key === "arrowleft" || key === "a") nextCol = Math.max(0, col - 1);
+    else if (key === "arrowright" || key === "d") nextCol = Math.min(spec.cols - 1, col + 1);
+    else if (key === "arrowup" || key === "w") nextRow = Math.max(0, row - 1);
+    else if (key === "arrowdown" || key === "s") nextRow = Math.min(spec.rows - 1, row + 1);
+    selectedFrameIdx = Math.min(spec.frameCount - 1, nextRow * spec.cols + nextCol);
+    drawWorkspaceGrid();
+    return;
+  }
+  const delta = e.shiftKey ? 10 : 1;
+  let dx = 0;
+  let dy = 0;
+  if (key === "arrowleft" || key === "a") dx = -delta;
+  else if (key === "arrowright" || key === "d") dx = delta;
+  else if (key === "arrowup" || key === "w") dy = -delta;
+  else if (key === "arrowdown" || key === "s") dy = delta;
+  else return;
+
+  const t = transforms[selectedFrameIdx];
+  if (!t) return;
+  e.preventDefault();
+  t.x += dx;
+  t.y += dy;
+  processChromaKey(false);
+  drawWorkspaceGrid();
+});
+
 // ── 8. 羽化橡皮擦预览圈与滚轮缩放 ──
 window.addEventListener("mousemove", (e) => {
   if (!rawImage || !isEraserActive) {
@@ -1094,12 +1349,13 @@ window.addEventListener("mousemove", (e) => {
 
   const size = Number(eraserSizeSlider.value);
   const displaySize = size * (rect.width / mainCanvas.width);
+  const containerRect = (mainCanvas.parentElement as HTMLElement).getBoundingClientRect();
 
   brushPreview.style.display = "block";
   brushPreview.style.width = `${displaySize}px`;
   brushPreview.style.height = `${displaySize}px`;
-  brushPreview.style.left = `${e.clientX - rect.left + mainCanvas.offsetLeft}px`;
-  brushPreview.style.top = `${e.clientY - rect.top + mainCanvas.offsetTop}px`;
+  brushPreview.style.left = `${e.clientX - containerRect.left}px`;
+  brushPreview.style.top = `${e.clientY - containerRect.top}px`;
 });
 
 eraserSizeSlider.addEventListener("input", () => {
@@ -1123,11 +1379,11 @@ function drawWorkspace() {
 
   const w = rawImage.naturalWidth;
   const h = rawImage.naturalHeight;
-  const aspect = w / h;
 
   // 1. 获取原图行列结构，计算单帧切片物理尺寸
-  let sourceCols = (currentSpec === 4) ? 4 : (aspect >= 3.0 ? 8 : 4);
-  let sourceRows = (currentSpec === 4) ? 1 : (aspect >= 3.0 ? 1 : 2);
+  const sourceSpec = getSourceGridSpec();
+  let sourceCols = sourceSpec.cols;
+  let sourceRows = sourceSpec.rows;
   const singleW = w / sourceCols;
   const singleH = h / sourceRows;
 
@@ -1135,29 +1391,14 @@ function drawWorkspace() {
   tempSliceCanvas.height = singleH;
   const tempCtx = tempSliceCanvas.getContext("2d")!;
 
-  for (let i = 0; i < currentSpec; i++) {
-    const col = i % 4;
-    const row = Math.floor(i / 4);
-    const gx = col * 192;
-    const gy = row * 208;
+  for (let i = 0; i < getFrameCount(); i++) {
+    const { gx, gy } = getFramePosition(i);
     const t = transforms[i];
     if (!t) continue;
 
     // A. 从 rawImage 中抽取第 i 帧对应的切片大图范围，渲染到 tempSliceCanvas 上
-    let srcCol = 0;
-    let srcRow = 0;
-    if (currentSpec === 4) {
-      srcCol = i;
-      srcRow = 0;
-    } else {
-      if (sourceCols === 8) {
-        srcCol = i;
-        srcRow = 0;
-      } else {
-        srcCol = col;
-        srcRow = row;
-      }
-    }
+    const srcCol = i % sourceCols;
+    const srcRow = Math.floor(i / sourceCols);
 
     tempCtx.save();
     tempCtx.globalCompositeOperation = "source-over";
@@ -1234,6 +1475,7 @@ function drawWorkspaceGrid() {
   const ctx = gridCanvas.getContext("2d");
   if (!ctx) return;
   ctx.clearRect(0, 0, gridCanvas.width, gridCanvas.height);
+  const spec = getCurrentGridSpec();
   
   // 1. 绘制内部网格半透明虚线
   ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
@@ -1248,25 +1490,22 @@ function drawWorkspaceGrid() {
     ctx.stroke();
   }
   
-  // 如果是 8 帧规格，有一条水平分割线（在 208px 处）
-  if (currentSpec === 8) {
+  // 多行规格绘制水平分割线
+  for (let y = 208; y < gridCanvas.height; y += 208) {
     ctx.beginPath();
-    ctx.moveTo(0, 208);
-    ctx.lineTo(gridCanvas.width, 208);
+    ctx.moveTo(0, y);
+    ctx.lineTo(gridCanvas.width, y);
     ctx.stroke();
   }
 
   // 2. 绘制每一帧的 4 个物理外边框（浅青色科技实线）
   ctx.setLineDash([]); // 恢复实线
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1;
   
-  for (let i = 0; i < currentSpec; i++) {
-    const col = i % 4;
-    const row = Math.floor(i / 4);
-    const gx = col * 192;
-    const gy = row * 208;
+  for (let i = 0; i < spec.frameCount; i++) {
+    const { gx, gy } = getFramePosition(i);
     
-    ctx.strokeStyle = "rgba(6, 182, 212, 0.45)"; // 青色半透明实线
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.24)"; // 青色半透明实线
     ctx.beginPath();
     ctx.rect(gx + 1, gy + 1, 190, 206); // 内缩 1px，避免边界重叠过粗
     ctx.stroke();
@@ -1275,15 +1514,42 @@ function drawWorkspaceGrid() {
 
 
   // 4. 🎨 绘制用户可拖拽的自定义参考线（亮黄色虚线，并带有手柄）
+  if (selectedFrameIdx >= 0 && selectedFrameIdx < spec.frameCount) {
+    const { gx, gy } = getFramePosition(selectedFrameIdx);
+    ctx.save();
+    ctx.setLineDash([]);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(2, 6, 23, 0.9)";
+    ctx.strokeRect(gx + 2.5, gy + 2.5, 187, 203);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.95)";
+    ctx.shadowColor = "rgba(56, 189, 248, 0.35)";
+    ctx.shadowBlur = 8;
+    ctx.strokeRect(gx + 3, gy + 3, 186, 202);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#e0f2fe";
+    ctx.strokeStyle = "rgba(2, 6, 23, 0.65)";
+    const points = [
+      [gx + 3, gy + 3],
+      [gx + 189, gy + 3],
+      [gx + 3, gy + 205],
+      [gx + 189, gy + 205],
+    ];
+    for (const [x, y] of points) {
+      ctx.beginPath();
+      ctx.roundRect(x - 3, y - 3, 6, 6, 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   ctx.setLineDash([5, 3]);
   ctx.strokeStyle = "rgba(234, 179, 8, 0.85)"; // 亮黄色
   ctx.lineWidth = 1.5;
 
-  for (let i = 0; i < currentSpec; i++) {
-    const col = i % 4;
-    const row = Math.floor(i / 4);
-    const gx = col * 192;
-    const gy = row * 208;
+  for (let i = 0; i < spec.frameCount; i++) {
+    const { gx, gy } = getFramePosition(i);
 
     // 绘制每个格子里的自定义 Y 轴垂直参考线
     ctx.beginPath();
@@ -1326,11 +1592,8 @@ function createFrameControlBadges() {
   
   if (!rawImage) return;
 
-  for (let i = 0; i < currentSpec; i++) {
-    const col = i % 4;
-    const row = Math.floor(i / 4);
-    const gx = col * 192;
-    const gy = row * 208;
+  for (let i = 0; i < getFrameCount(); i++) {
+    const { row, gx, gy } = getFramePosition(i);
     const t = transforms[i];
     if (!t) continue;
 
@@ -1377,7 +1640,7 @@ function createFrameControlBadges() {
       const deltaX = t.x - initT_i.x;
       const deltaY = t.y - initT_i.y;
 
-      for (let j = 0; j < currentSpec; j++) {
+      for (let j = 0; j < getFrameCount(); j++) {
         if (j === i) continue;
         const tj = transforms[j];
         if (tj) {
@@ -1408,7 +1671,7 @@ function createFrameControlBadges() {
 }
 
 function refreshScaleBadgeInputs() {
-  for (let i = 0; i < currentSpec; i++) {
+  for (let i = 0; i < getFrameCount(); i++) {
     const input = document.getElementById(`scale-input-${i}`) as HTMLInputElement;
     const t = transforms[i];
     if (input && t && document.activeElement !== input) {
@@ -1494,11 +1757,10 @@ mainCanvas.addEventListener("mousedown", (e) => {
   const mx = (e.clientX - rect.left) * scaleX;
   const my = (e.clientY - rect.top) * scaleY;
 
-  const col = Math.floor(mx / 192);
-  const row = Math.floor(my / 208);
-  if (col < 0 || col >= 4) return;
-  const idx = currentSpec === 8 ? (row * 4 + col) : col;
-  if (idx < 0 || idx >= currentSpec) return;
+  const idx = getFrameIndexAt(mx, my);
+  if (idx === null) return;
+  selectedFrameIdx = idx;
+  drawWorkspaceGrid();
 
   if (isPickerActive) {
     // 吸色模式单独处理 click，此处直接返回
@@ -1533,17 +1795,16 @@ mainCanvas.addEventListener("mousedown", (e) => {
     activeFrameIdx = idx;
     
     // 逆向计算切片局部相对坐标 rx, ry
-    const gx = (idx % 4) * 192;
-    const gy = Math.floor(idx / 4) * 208;
+    const { gx, gy } = getFramePosition(idx);
     const centerX = gx + 96;
     const centerY = gy + 104;
     const t = transforms[idx];
 
     const w = rawImage.naturalWidth;
     const h = rawImage.naturalHeight;
-    const aspect = w / h;
-    let sourceCols = (currentSpec === 4) ? 4 : (aspect >= 3.0 ? 8 : 4);
-    let sourceRows = (currentSpec === 4) ? 1 : (aspect >= 3.0 ? 1 : 2);
+    const sourceSpec = getSourceGridSpec();
+    let sourceCols = sourceSpec.cols;
+    let sourceRows = sourceSpec.rows;
     const singleW = w / sourceCols;
     const singleH = h / sourceRows;
 
@@ -1621,17 +1882,16 @@ mainCanvas.addEventListener("mousemove", (e) => {
   if (isEraserActive && isDrawingEraser) {
     // 橡皮擦擦除
     const idx = activeFrameIdx;
-    const gx = (idx % 4) * 192;
-    const gy = Math.floor(idx / 4) * 208;
+    const { gx, gy } = getFramePosition(idx);
     const centerX = gx + 96;
     const centerY = gy + 104;
     const t = transforms[idx];
 
     const w = rawImage.naturalWidth;
     const h = rawImage.naturalHeight;
-    const aspect = w / h;
-    let sourceCols = (currentSpec === 4) ? 4 : (aspect >= 3.0 ? 8 : 4);
-    let sourceRows = (currentSpec === 4) ? 1 : (aspect >= 3.0 ? 1 : 2);
+    const sourceSpec = getSourceGridSpec();
+    let sourceCols = sourceSpec.cols;
+    let sourceRows = sourceSpec.rows;
     const singleW = w / sourceCols;
     const singleH = h / sourceRows;
 
@@ -1696,7 +1956,7 @@ window.addEventListener("mouseup", () => {
 mainCanvas.addEventListener("wheel", (e) => {
   if (!rawImage) return;
 
-  if (e.altKey) {
+  if (e.ctrlKey) {
     e.preventDefault();
     const zoomFactor = e.deltaY < 0 ? 1.05 : 0.95;
     canvasZoomFactor = Math.min(Math.max(canvasZoomFactor * zoomFactor, 0.15), 6.0);
@@ -1712,11 +1972,10 @@ mainCanvas.addEventListener("wheel", (e) => {
   const mx = (e.clientX - rect.left) * scaleX;
   const my = (e.clientY - rect.top) * scaleY;
 
-  const col = Math.floor(mx / 192);
-  const row = Math.floor(my / 208);
-  if (col < 0 || col >= 4) return;
-  const idx = currentSpec === 8 ? (row * 4 + col) : col;
-  if (idx < 0 || idx >= currentSpec) return;
+  const idx = getFrameIndexAt(mx, my);
+  if (idx === null) return;
+  selectedFrameIdx = idx;
+  drawWorkspaceGrid();
 
   const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
   const t = transforms[idx];
@@ -1758,10 +2017,9 @@ function playNextFrame() {
   pCtx.clearRect(0, 0, 192, 208);
 
   // 轮播物理帧索引
-  currentFrameIndex = (currentFrameIndex + 1) % currentSpec;
+  currentFrameIndex = (currentFrameIndex + 1) % getFrameCount();
 
-  const gx = (currentFrameIndex % 4) * 192;
-  const gy = Math.floor(currentFrameIndex / 4) * 208;
+  const { gx, gy } = getFramePosition(currentFrameIndex);
 
   pCtx.imageSmoothingEnabled = false;
   // 直接从已经平移缩放对齐后的 mainCanvas 格子视口中，抓取该帧图像渲染播放！
@@ -1777,7 +2035,7 @@ function buildRearrangedCanvas(): HTMLCanvasElement | null {
   if (!rawImage) return null;
 
   const outCanvas = document.createElement("canvas");
-  outCanvas.width = 192 * currentSpec;
+  outCanvas.width = 192 * getFrameCount();
   outCanvas.height = 208;
 
   const outCtx = outCanvas.getContext("2d");
@@ -1785,9 +2043,8 @@ function buildRearrangedCanvas(): HTMLCanvasElement | null {
   outCtx.clearRect(0, 0, outCanvas.width, outCanvas.height);
   outCtx.imageSmoothingEnabled = false;
 
-  for (let i = 0; i < currentSpec; i++) {
-    const gx = (i % 4) * 192;
-    const gy = Math.floor(i / 4) * 208;
+  for (let i = 0; i < getFrameCount(); i++) {
+    const { gx, gy } = getFramePosition(i);
 
     outCtx.drawImage(
       mainCanvas,
@@ -1799,11 +2056,24 @@ function buildRearrangedCanvas(): HTMLCanvasElement | null {
   return outCanvas;
 }
 
+function buildWorkspaceSnapshotCanvas(): HTMLCanvasElement | null {
+  if (!rawImage) return null;
+  const spec = getCurrentGridSpec();
+  const canvas = document.createElement("canvas");
+  canvas.width = spec.cols * 192;
+  canvas.height = spec.rows * 208;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(mainCanvas, 0, 0);
+  return canvas;
+}
+
 function buildFrameCanvases(): HTMLCanvasElement[] | null {
   if (!rawImage) return null;
 
   const frames: HTMLCanvasElement[] = [];
-  for (let i = 0; i < currentSpec; i++) {
+  for (let i = 0; i < getFrameCount(); i++) {
     const frameCanvas = document.createElement("canvas");
     frameCanvas.width = 192;
     frameCanvas.height = 208;
@@ -1813,8 +2083,7 @@ function buildFrameCanvases(): HTMLCanvasElement[] | null {
     frameCtx.clearRect(0, 0, 192, 208);
     frameCtx.imageSmoothingEnabled = false;
 
-    const gx = (i % 4) * 192;
-    const gy = Math.floor(i / 4) * 208;
+    const { gx, gy } = getFramePosition(i);
     frameCtx.drawImage(
       mainCanvas,
       gx, gy, 192, 208,
@@ -1836,13 +2105,1006 @@ function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   });
 }
 
+function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("图像导出失败。"));
+    }, type, quality);
+  });
+}
+
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",", 2)[1] || "");
+    reader.onerror = () => reject(reader.error || new Error("读取图像失败。"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error || new Error("Failed to read image."));
+    reader.readAsDataURL(file);
+  });
+}
+
+function asActionType(value: string): ActionType {
+  return value === "music" || value === "merit" ? value : "focus";
+}
+
+function isActionType(value: string): value is ActionType {
+  return (ACTION_TYPES as readonly string[]).includes(value);
+}
+
+function frameCountForAction(actionType: ActionType): 4 | 8 {
+  return actionType === "music" ? 8 : 4;
+}
+
+function candidateSpecsForAction(actionType: ActionType): GridSpecKey[] {
+  return actionType === "music" ? ["8-2x4", "8-1x8"] : ["4-1x4", "4-2x2"];
+}
+
+function actionLabel(actionType: ActionType): string {
+  return ACTION_LABELS[actionType];
+}
+
+function actionTypeFromFilePart(value: string): ActionType | null {
+  const normalized = value.trim().toLowerCase();
+  if (normalized === "focus" || normalized === "专注" || normalized === "专注模式") return "focus";
+  if (normalized === "music" || normalized === "律动" || normalized === "音乐律动") return "music";
+  if (normalized === "merit" || normalized === "功德" || normalized === "功德模式") return "merit";
+  return null;
+}
+
+function detectGridSpecFromImage(image: HTMLImageElement): GridSpecKey {
+  const width = image.naturalWidth || image.width;
+  const height = image.naturalHeight || image.height;
+  const aspect = width / Math.max(1, height);
+  const candidates: GridSpecKey[] = ["4-1x4", "4-2x2", "8-1x8", "8-2x4"];
+  return candidates
+    .map((specKey) => {
+      const spec = GRID_SPECS[specKey];
+      const expected = (spec.cols * 192) / (spec.rows * 208);
+      return { specKey, score: Math.abs(aspect - expected) };
+    })
+    .sort((a, b) => a.score - b.score)[0].specKey;
+}
+
+function loadImageFileForPublish(file: File): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(image);
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error(`无法读取图片：${file.name}`));
+    };
+    image.src = url;
+  });
+}
+
+function getImageAlphaBounds(imageData: ImageData): Bounds | null {
+  let minX = imageData.width;
+  let minY = imageData.height;
+  let maxX = -1;
+  let maxY = -1;
+  const data = imageData.data;
+  for (let y = 0; y < imageData.height; y++) {
+    for (let x = 0; x < imageData.width; x++) {
+      const alpha = data[(y * imageData.width + x) * 4 + 3];
+      if (alpha < 12) continue;
+      minX = Math.min(minX, x);
+      minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x);
+      maxY = Math.max(maxY, y);
+    }
+  }
+  return maxX >= minX ? { left: minX, top: minY, right: maxX, bottom: maxY } : null;
+}
+
+function estimateBorderColors(imageData: ImageData): [number, number, number][] {
+  const counts = new Map<string, { r: number; g: number; b: number; count: number }>();
+  const add = (x: number, y: number) => {
+    const idx = (y * imageData.width + x) * 4;
+    const alpha = imageData.data[idx + 3];
+    if (alpha < 16) return;
+    const r = imageData.data[idx];
+    const g = imageData.data[idx + 1];
+    const b = imageData.data[idx + 2];
+    const key = `${Math.round(r / 12)},${Math.round(g / 12)},${Math.round(b / 12)}`;
+    const cur = counts.get(key);
+    if (cur) {
+      cur.r += r;
+      cur.g += g;
+      cur.b += b;
+      cur.count += 1;
+    } else {
+      counts.set(key, { r, g, b, count: 1 });
+    }
+  };
+
+  for (let x = 0; x < imageData.width; x++) {
+    add(x, 0);
+    add(x, imageData.height - 1);
+  }
+  for (let y = 1; y < imageData.height - 1; y++) {
+    add(0, y);
+    add(imageData.width - 1, y);
+  }
+
+  return [...counts.values()]
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 4)
+    .map((c) => [Math.round(c.r / c.count), Math.round(c.g / c.count), Math.round(c.b / c.count)]);
+}
+
+function matchesBackgroundColor(imageData: ImageData, offset: number, colors: [number, number, number][]): boolean {
+  const data = imageData.data;
+  if (data[offset + 3] < 16) return true;
+  const r = data[offset];
+  const g = data[offset + 1];
+  const b = data[offset + 2];
+  return colors.some(([br, bg, bb]) => Math.hypot(r - br, g - bg, b - bb) <= 72);
+}
+
+function removeChromaPixels(
+  canvas: HTMLCanvasElement,
+  colors: [number, number, number][],
+  tolerance: number,
+  feather: number,
+): void {
+  if (colors.length === 0) return;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return;
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const data = imageData.data;
+  const featherWidth = Math.max(0, feather);
+
+  for (let offset = 0; offset < data.length; offset += 4) {
+    const alpha = data[offset + 3];
+    if (alpha === 0) continue;
+    const r = data[offset];
+    const g = data[offset + 1];
+    const b = data[offset + 2];
+    const diff = Math.min(...colors.map(([br, bg, bb]) => Math.hypot(r - br, g - bg, b - bb)));
+    if (diff < tolerance) {
+      data[offset + 3] = 0;
+    } else if (featherWidth > 0 && diff < tolerance + featherWidth) {
+      const ratio = (diff - tolerance) / featherWidth;
+      data[offset + 3] = Math.min(alpha, Math.round(alpha * ratio));
+    }
+  }
+
+  ctx.putImageData(imageData, 0, 0);
+}
+
+function removeConnectedBackground(canvas: HTMLCanvasElement): void {
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return;
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const colors = estimateBorderColors(imageData);
+  if (colors.length === 0) return;
+
+  const visited = new Uint8Array(canvas.width * canvas.height);
+  const queue = new Int32Array(canvas.width * canvas.height);
+  let head = 0;
+  let tail = 0;
+  const enqueue = (x: number, y: number) => {
+    if (x < 0 || y < 0 || x >= canvas.width || y >= canvas.height) return;
+    const idx = y * canvas.width + x;
+    if (visited[idx]) return;
+    if (!matchesBackgroundColor(imageData, idx * 4, colors)) return;
+    visited[idx] = 1;
+    queue[tail++] = idx;
+  };
+
+  for (let x = 0; x < canvas.width; x++) {
+    enqueue(x, 0);
+    enqueue(x, canvas.height - 1);
+  }
+  for (let y = 1; y < canvas.height - 1; y++) {
+    enqueue(0, y);
+    enqueue(canvas.width - 1, y);
+  }
+
+  while (head < tail) {
+    const idx = queue[head++];
+    const x = idx % canvas.width;
+    const y = Math.floor(idx / canvas.width);
+    enqueue(x + 1, y);
+    enqueue(x - 1, y);
+    enqueue(x, y + 1);
+    enqueue(x, y - 1);
+  }
+
+  const data = imageData.data;
+  for (let idx = 0; idx < visited.length; idx++) {
+    const offset = idx * 4;
+    if (visited[idx]) {
+      data[offset + 3] = 0;
+      continue;
+    }
+
+    const r = data[offset];
+    const g = data[offset + 1];
+    const b = data[offset + 2];
+    if (g > r * 1.25 && g > b * 1.25) {
+      data[offset + 1] = Math.round(g * 0.82);
+    }
+  }
+  ctx.putImageData(imageData, 0, 0);
+}
+
+function lowerBodyCenterX(imageData: ImageData, bounds: Bounds): number {
+  const startY = Math.max(bounds.top, Math.round(bounds.top + (bounds.bottom - bounds.top + 1) * 0.55));
+  let totalAlpha = 0;
+  let weightedX = 0;
+  for (let y = startY; y <= bounds.bottom; y++) {
+    for (let x = bounds.left; x <= bounds.right; x++) {
+      const alpha = imageData.data[(y * imageData.width + x) * 4 + 3];
+      if (alpha < 24) continue;
+      totalAlpha += alpha;
+      weightedX += x * alpha;
+    }
+  }
+  if (totalAlpha === 0) return (bounds.left + bounds.right + 1) / 2;
+  return weightedX / totalAlpha;
+}
+
+function extractFrameForSpec(image: HTMLImageElement, specKey: GridSpecKey, idx: number): FrameExtraction {
+  const spec = GRID_SPECS[specKey];
+  const imageWidth = image.naturalWidth || image.width;
+  const imageHeight = image.naturalHeight || image.height;
+  const singleW = imageWidth / spec.cols;
+  const singleH = imageHeight / spec.rows;
+  const srcCol = idx % spec.cols;
+  const srcRow = Math.floor(idx / spec.cols);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(singleW));
+  canvas.height = Math.max(1, Math.round(singleH));
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return { canvas, bbox: null, lowerCenterX: canvas.width / 2 };
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(
+    image,
+    srcCol * singleW, srcRow * singleH, singleW, singleH,
+    0, 0, canvas.width, canvas.height
+  );
+  const backgroundColors = estimateBorderColors(ctx.getImageData(0, 0, canvas.width, canvas.height));
+  removeConnectedBackground(canvas);
+  removeChromaPixels(canvas, backgroundColors, 170, 2);
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const bbox = getImageAlphaBounds(imageData);
+  return {
+    canvas,
+    bbox,
+    lowerCenterX: bbox ? lowerBodyCenterX(imageData, bbox) : canvas.width / 2,
+  };
+}
+
+function scoreCandidateSpec(image: HTMLImageElement, specKey: GridSpecKey, frames: FrameExtraction[]): number {
+  const spec = GRID_SPECS[specKey];
+  const validFrames = frames.filter((frame) => frame.bbox);
+  const imageAspect = (image.naturalWidth || image.width) / Math.max(1, image.naturalHeight || image.height);
+  const expectedAspect = (spec.cols * 192) / (spec.rows * 208);
+  const heights = validFrames.map((frame) => frame.bbox!.bottom - frame.bbox!.top + 1);
+  const bottoms = validFrames.map((frame) => frame.bbox!.bottom);
+  const avgHeight = heights.reduce((sum, h) => sum + h, 0) / Math.max(1, heights.length);
+  const heightVariance = heights.reduce((sum, h) => sum + Math.abs(h - avgHeight), 0) / Math.max(1, heights.length);
+  const avgBottom = bottoms.reduce((sum, y) => sum + y, 0) / Math.max(1, bottoms.length);
+  const bottomVariance = bottoms.reduce((sum, y) => sum + Math.abs(y - avgBottom), 0) / Math.max(1, bottoms.length);
+  return validFrames.length * 1000 - Math.abs(imageAspect - expectedAspect) * 120 - heightVariance * 2 - bottomVariance * 1.5;
+}
+
+function buildProcessedActionCanvas(frames: FrameExtraction[], specKey: GridSpecKey): HTMLCanvasElement {
+  const spec = GRID_SPECS[specKey];
+  const valid = frames.filter((frame) => frame.bbox) as Array<FrameExtraction & { bbox: Bounds }>;
+  const outCanvas = document.createElement("canvas");
+  outCanvas.width = spec.frameCount * 192;
+  outCanvas.height = 208;
+  const outCtx = outCanvas.getContext("2d");
+  if (!outCtx || valid.length === 0) return outCanvas;
+
+  const maxWidth = Math.max(...valid.map((frame) => frame.bbox.right - frame.bbox.left + 1));
+  const maxHeight = Math.max(...valid.map((frame) => frame.bbox.bottom - frame.bbox.top + 1));
+  const scale = Math.min((192 - 8) / maxWidth, (208 - 8) / maxHeight);
+
+  outCtx.imageSmoothingEnabled = false;
+  for (let i = 0; i < frames.length; i++) {
+    const frame = frames[i];
+    if (!frame.bbox) continue;
+    const bbox = frame.bbox;
+    const sourceWidth = bbox.right - bbox.left + 1;
+    const sourceHeight = bbox.bottom - bbox.top + 1;
+    const drawWidth = Math.max(1, Math.round(sourceWidth * scale));
+    const drawHeight = Math.max(1, Math.round(sourceHeight * scale));
+    const lowerCenterInCrop = frame.lowerCenterX - bbox.left;
+    let dx = Math.round(i * 192 + 96 - lowerCenterInCrop * scale);
+    let dy = Math.round(204 - drawHeight);
+    dx = Math.min(i * 192 + 192 - 4 - drawWidth, Math.max(i * 192 + 4, dx));
+    dy = Math.min(208 - 4 - drawHeight, Math.max(4, dy));
+    outCtx.drawImage(
+      frame.canvas,
+      bbox.left, bbox.top, sourceWidth, sourceHeight,
+      dx, dy, drawWidth, drawHeight
+    );
+  }
+
+  alignProcessedCanvasFrames(outCanvas, spec.frameCount);
+  return outCanvas;
+}
+
+function frameFeatureList(imageData: ImageData): Array<{ x: number; y: number; r: number; g: number; b: number }> {
+  const list: Array<{ x: number; y: number; r: number; g: number; b: number }> = [];
+  for (let y = 0; y < imageData.height; y += 3) {
+    for (let x = 0; x < imageData.width; x += 3) {
+      const offset = (y * imageData.width + x) * 4;
+      if (imageData.data[offset + 3] < 64) continue;
+      list.push({ x, y, r: imageData.data[offset], g: imageData.data[offset + 1], b: imageData.data[offset + 2] });
+    }
+  }
+  return list.slice(0, 2400);
+}
+
+function calculateSmallFeatureOffset(
+  templateFeatures: Array<{ x: number; y: number; r: number; g: number; b: number }>,
+  targetData: ImageData,
+): { dx: number; dy: number } {
+  const bounds = getImageAlphaBounds(targetData);
+  if (!bounds || templateFeatures.length === 0) return { dx: 0, dy: 0 };
+  let best = { dx: 0, dy: 0, score: -Infinity };
+  for (let dy = -8; dy <= 8; dy++) {
+    if (bounds.top + dy < 0 || bounds.bottom + dy >= 208) continue;
+    for (let dx = -8; dx <= 8; dx++) {
+      if (bounds.left + dx < 0 || bounds.right + dx >= 192) continue;
+      let score = -(Math.abs(dx) + Math.abs(dy)) * 0.25;
+      for (const feat of templateFeatures) {
+        const tx = feat.x - dx;
+        const ty = feat.y - dy;
+        if (tx < 0 || ty < 0 || tx >= 192 || ty >= 208) {
+          score -= 3;
+          continue;
+        }
+        const offset = (ty * 192 + tx) * 4;
+        if (targetData.data[offset + 3] < 64) {
+          score -= 3;
+          continue;
+        }
+        const diff = Math.abs(feat.r - targetData.data[offset]) +
+          Math.abs(feat.g - targetData.data[offset + 1]) +
+          Math.abs(feat.b - targetData.data[offset + 2]);
+        score += diff <= 48 ? 6 : diff <= 96 ? 2 : -1;
+      }
+      if (score > best.score) best = { dx, dy, score };
+    }
+  }
+  return { dx: best.dx, dy: best.dy };
+}
+
+function alignProcessedCanvasFrames(canvas: HTMLCanvasElement, framesCount: number): void {
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx || framesCount < 2) return;
+  const templateData = ctx.getImageData(0, 0, 192, 208);
+  const templateFeatures = frameFeatureList(templateData);
+  if (templateFeatures.length === 0) return;
+
+  for (let i = 1; i < framesCount; i++) {
+    const frameData = ctx.getImageData(i * 192, 0, 192, 208);
+    const offset = calculateSmallFeatureOffset(templateFeatures, frameData);
+    if (offset.dx === 0 && offset.dy === 0) continue;
+    const temp = document.createElement("canvas");
+    temp.width = 192;
+    temp.height = 208;
+    temp.getContext("2d")?.putImageData(frameData, 0, 0);
+    ctx.clearRect(i * 192, 0, 192, 208);
+    ctx.drawImage(temp, i * 192 + offset.dx, offset.dy);
+  }
+}
+
+function processActionImageAutomatically(image: HTMLImageElement, actionType: ActionType): ProcessedActionImage {
+  let best: (ProcessedActionImage & { score: number }) | null = null;
+  const sourceCanvas = document.createElement("canvas");
+  sourceCanvas.width = image.naturalWidth || image.width;
+  sourceCanvas.height = image.naturalHeight || image.height;
+  const sourceCtx = sourceCanvas.getContext("2d", { willReadFrequently: true });
+  sourceCtx?.drawImage(image, 0, 0);
+  const detectedColors = sourceCtx
+    ? estimateBorderColors(sourceCtx.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height))
+    : [];
+  const chromaColor = detectedColors[0] || null;
+  for (const specKey of candidateSpecsForAction(actionType)) {
+    const frames = Array.from({ length: GRID_SPECS[specKey].frameCount }, (_, idx) => extractFrameForSpec(image, specKey, idx));
+    const score = scoreCandidateSpec(image, specKey, frames);
+    const validCount = frames.filter((frame) => frame.bbox).length;
+    const canvas = buildProcessedActionCanvas(frames, specKey);
+    const warning = validCount < GRID_SPECS[specKey].frameCount ? `仅识别到 ${validCount}/${GRID_SPECS[specKey].frameCount} 个有效帧` : "";
+    const candidate = {
+      canvas,
+      framesCount: GRID_SPECS[specKey].frameCount,
+      specKey,
+      chromaColor,
+      chromaTolerance: 170,
+      chromaFeather: 2,
+      warning,
+      score,
+    };
+    if (!best || candidate.score > best.score) best = candidate;
+  }
+  if (!best) throw new Error("无法处理动作图。");
+  return best;
+}
+
+function parsePublishFileName(fileName: string): { petId: string; actionType: ActionType; title: string; warning: string } {
+  const baseName = fileName.replace(/\.[^.]+$/, "");
+  const handoffParts = baseName.split("&&").map((part) => part.trim()).filter(Boolean);
+  if (handoffParts.length >= 3) {
+    const [petId, name, modeName] = handoffParts;
+    const actionType = actionTypeFromFilePart(modeName);
+    if (petId && name && actionType) {
+      return {
+        petId: normalizePublishPetId(petId),
+        actionType,
+        title: `${name} - ${modeName}`,
+        warning: "",
+      };
+    }
+    return {
+      petId: normalizePublishPetId(petId),
+      actionType: actionType || asActionType(publishActionTypeSelect.value),
+      title: name && modeName ? `${name} - ${modeName}` : publishTitleInput.value.trim() || baseName,
+      warning: "文件名未匹配 petId&&名称&&模式名称，请补全目标桌宠或动作模式。",
+    };
+  }
+  const parts = baseName.split(/[_\-\s]+/).filter(Boolean);
+  const actionIndex = parts.findIndex((part) => !!actionTypeFromFilePart(part));
+  const fallbackAction = asActionType(publishActionTypeSelect.value);
+  const actionType = actionIndex >= 0 ? actionTypeFromFilePart(parts[actionIndex])! : fallbackAction;
+  const petId = normalizePublishPetId(actionIndex > 0 ? parts.slice(0, actionIndex).join("_") : publishPetIdInput.value);
+  const titleParts = actionIndex >= 0 ? parts.slice(actionIndex + 1) : parts;
+  const title = publishTitleInput.value.trim() || titleParts.join(" ") || baseName;
+  const warning = actionIndex >= 0 && petId ? "" : "文件名未完整匹配 petId_actionType_title，请补全目标桌宠或动作模式。";
+  return { petId, actionType, title, warning };
+}
+
+function normalizePublishPetId(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+function validatePublishItem(item: PublishItem): string {
+  if (!item.petId.trim()) return "请填写目标桌宠 ID。";
+  if (!["focus", "music", "merit"].includes(item.actionType)) return "请选择动作模式。";
+  if (!item.title.trim()) return "请填写动作标题。";
+  if (!item.author.trim()) return "请填写作者。";
+  if (![4, 8].includes(item.framesCount)) return "帧数必须为 4 或 8。";
+  if (!item.imageBufferBase64) return item.error || "动作图尚未处理完成。";
+  return item.status === "error" ? item.error : "";
+}
+
+function setPublishStatus(message = "", isError = false): void {
+  publishStatusText.textContent = message;
+  publishStatusText.style.color = isError ? "var(--error)" : "var(--text-secondary)";
+}
+
+function clearCurrentActionFields(): void {
+  activePublishItemId = "";
+  publishPetIdInput.value = "";
+  publishActionTypeSelect.value = currentMode;
+  publishTitleInput.value = "";
+  publishDescriptionInput.value = "";
+  setPublishStatus("");
+  renderPublishItems();
+}
+
+function previewDataUrlFromSheet(canvas: HTMLCanvasElement): string {
+  const preview = document.createElement("canvas");
+  preview.width = 192;
+  preview.height = 208;
+  preview.getContext("2d")?.drawImage(canvas, 0, 0, 192, 208, 0, 0, 192, 208);
+  return preview.toDataURL("image/png");
+}
+
+function specForPublishItem(item: PublishItem, image?: HTMLImageElement): GridSpecKey {
+  if (image) return detectGridSpecFromImage(image);
+  return item.specKey || (item.framesCount === 8 ? "8-2x4" : "4-1x4");
+}
+
+function setChromaControls(color: [number, number, number] | null, tolerance: number, feather: number): void {
+  targetColor = color;
+  toleranceSlider.value = String(tolerance);
+  toleranceVal.textContent = String(tolerance);
+  featherSlider.value = String(feather);
+  featherVal.textContent = String(feather);
+  if (color) {
+    colorPreviewBlock.style.backgroundColor = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+    colorRgbText.textContent = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+  } else {
+    colorPreviewBlock.style.backgroundColor = "transparent";
+    colorRgbText.textContent = "未选择";
+  }
+}
+
+async function loadPublishItemToWorkspace(item: PublishItem): Promise<void> {
+  const workspaceDataUrl = item.workspaceDataUrl || item.sheetDataUrl;
+  if (!workspaceDataUrl) return;
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const next = new Image();
+    next.onload = () => resolve(next);
+    next.onerror = () => reject(new Error("无法载入队列动作图。"));
+    next.src = workspaceDataUrl;
+  });
+
+  suppressPublishSync = true;
+  try {
+    activePublishItemId = item.id;
+    setGridSpecSilently(item.workspaceSpecKey || specForPublishItem(item, img));
+    rawImage = img;
+    initWorkspace();
+    setChromaControls(item.chromaColor, item.chromaTolerance, item.chromaFeather);
+    transforms = Array.from({ length: item.framesCount }, () => ({ x: 0, y: 0, scale: 1 }));
+    createFrameControlBadges();
+    drawWorkspace();
+    currentFrameIndex = 0;
+    playNextFrame();
+    publishPetIdInput.value = normalizePublishPetId(item.petId);
+    publishActionTypeSelect.value = item.actionType;
+    publishTitleInput.value = item.title;
+    publishAuthorInput.value = item.author;
+    publishDescriptionInput.value = item.promptUsed;
+    setPublishStatus(`正在编辑：${item.title || item.fileName}`);
+  } finally {
+    suppressPublishSync = false;
+  }
+  renderPublishItems();
+}
+
+async function syncActivePublishItemFromWorkspace(): Promise<void> {
+  if (suppressPublishSync || !activePublishItemId || !rawImage) return;
+  const item = publishItems.find((entry) => entry.id === activePublishItemId);
+  if (!item) return;
+  const canvas = buildRearrangedCanvas();
+  if (!canvas) return;
+
+  const webpBlob = await canvasToBlob(canvas, "image/webp", 0.96);
+  item.framesCount = getFrameCount() as 4 | 8;
+  item.petId = normalizePublishPetId(publishPetIdInput.value) || item.petId;
+  item.actionType = asActionType(publishActionTypeSelect.value);
+  item.frameDuration = ACTION_FRAME_DURATIONS[item.actionType];
+  item.title = publishTitleInput.value.trim() || item.title;
+  item.author = publishAuthorInput.value.trim() || item.author;
+  item.promptUsed = publishDescriptionInput.value.trim();
+  item.imageBufferBase64 = await blobToBase64(webpBlob);
+  item.previewUrl = previewDataUrlFromSheet(canvas);
+  item.sheetDataUrl = canvas.toDataURL("image/png");
+  item.specKey = currentSpec;
+  item.workspaceDataUrl = buildWorkspaceSnapshotCanvas()?.toDataURL("image/png") || item.workspaceDataUrl;
+  item.workspaceSpecKey = currentSpec;
+  item.chromaColor = targetColor ? [...targetColor] as [number, number, number] : null;
+  item.chromaTolerance = Number(toleranceSlider.value);
+  item.chromaFeather = Number(featherSlider.value);
+  item.status = "ready";
+  renderPublishItems();
+}
+
+function updatePublishButtons(): void {
+  publishCountBadge.textContent = String(publishItems.length);
+  publishActionsBtn.disabled = publishItems.length === 0 || publishItems.every((item) => !!validatePublishItem(item));
+  syncToLingoPetBtn.disabled = publishActionsBtn.disabled;
+  addCurrentActionBtn.disabled = !rawImage ||
+    !publishPetIdInput.value.trim() ||
+    !isActionType(publishActionTypeSelect.value) ||
+    !publishTitleInput.value.trim();
+}
+
+function renderPublishItems(): void {
+  const previousScrollTop = publishItemsList.scrollTop;
+  publishItemsList.replaceChildren();
+  for (const item of publishItems) {
+    const error = validatePublishItem(item);
+    const row = document.createElement("div");
+    row.className = `publish-item${error ? " invalid" : ""}${item.id === activePublishItemId ? " active" : ""}`;
+    row.setAttribute("role", "button");
+    row.tabIndex = 0;
+    row.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement;
+      if (target.closest("input, select, button")) return;
+      void loadPublishItemToWorkspace(item).catch((err) => {
+        console.error(err);
+        setPublishStatus(`载入队列动作失败：${err instanceof Error ? err.message : String(err)}`, true);
+      });
+    });
+    row.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      void loadPublishItemToWorkspace(item).catch((err) => {
+        console.error(err);
+        setPublishStatus(`载入队列动作失败：${err instanceof Error ? err.message : String(err)}`, true);
+      });
+    });
+
+    const thumb = document.createElement("img");
+    thumb.className = "publish-item-thumb";
+    thumb.src = item.previewUrl;
+    thumb.alt = `${item.title || item.fileName} 预览`;
+
+    const meta = document.createElement("div");
+    meta.className = "publish-item-meta";
+
+    const refreshRowState = () => {
+      const nextError = validatePublishItem(item);
+      row.classList.toggle("invalid", Boolean(nextError));
+      const status = row.querySelector<HTMLDivElement>(".publish-item-status");
+      if (status) status.textContent = nextError || `${item.fileName} · ${item.framesCount} 帧 · ${item.specKey}`;
+      updatePublishButtons();
+    };
+
+    const petInput = document.createElement("input");
+    petInput.value = normalizePublishPetId(item.petId);
+    petInput.placeholder = "petId";
+    petInput.addEventListener("input", () => {
+      item.petId = normalizePublishPetId(petInput.value);
+      petInput.value = item.petId;
+      if (item.id === activePublishItemId) publishPetIdInput.value = item.petId;
+      refreshRowState();
+    });
+
+    const actionSelect = document.createElement("select");
+    for (const actionType of ["focus", "music", "merit"] as ActionType[]) {
+      const option = document.createElement("option");
+      option.value = actionType;
+      option.textContent = actionLabel(actionType);
+      option.selected = item.actionType === actionType;
+      actionSelect.append(option);
+    }
+    actionSelect.addEventListener("change", () => {
+      const nextAction = asActionType(actionSelect.value);
+      if (item.actionType === nextAction) return;
+      const previousFrameCount = item.framesCount;
+      item.actionType = nextAction;
+      item.framesCount = frameCountForAction(nextAction);
+      item.frameDuration = ACTION_FRAME_DURATIONS[nextAction];
+      if (item.file) void reprocessPublishItem(item);
+      else if (previousFrameCount !== item.framesCount) {
+        item.status = "error";
+        item.imageBufferBase64 = "";
+        item.error = "当前工作台动作的帧数与新模式不匹配，请重新加入当前工作台。";
+        renderPublishItems();
+      } else {
+        renderPublishItems();
+      }
+    });
+
+    const titleInput = document.createElement("input");
+    titleInput.className = "publish-item-title";
+    titleInput.value = item.title;
+    titleInput.placeholder = "动作标题";
+    titleInput.addEventListener("input", () => {
+      item.title = titleInput.value.trim();
+      if (item.id === activePublishItemId) publishTitleInput.value = item.title;
+      refreshRowState();
+    });
+
+    const status = document.createElement("div");
+    status.className = "publish-item-status";
+    status.textContent = error || `${item.fileName} · ${item.framesCount} 帧 · ${item.specKey}`;
+
+    meta.append(petInput, actionSelect, titleInput, status);
+
+    const remove = document.createElement("button");
+    remove.className = "publish-item-remove";
+    remove.type = "button";
+    remove.title = "移除";
+    remove.textContent = "×";
+    remove.addEventListener("click", () => {
+      const index = publishItems.findIndex((entry) => entry.id === item.id);
+      if (index >= 0) publishItems.splice(index, 1);
+      if (activePublishItemId === item.id) activePublishItemId = publishItems[0]?.id || "";
+      renderPublishItems();
+    });
+
+    row.append(thumb, meta, remove);
+    publishItemsList.append(row);
+  }
+  publishItemsList.scrollTop = previousScrollTop;
+  updatePublishButtons();
+}
+
+async function createPublishItemFromCanvas(
+  canvas: HTMLCanvasElement,
+  meta: {
+    file?: File;
+    fileName: string;
+    petId: string;
+    actionType: ActionType;
+    title: string;
+    warning?: string;
+    specKey: GridSpecKey;
+    workspaceDataUrl?: string;
+    workspaceSpecKey?: GridSpecKey;
+    chromaColor?: [number, number, number] | null;
+    chromaTolerance?: number;
+    chromaFeather?: number;
+  },
+): Promise<PublishItem> {
+  const webpBlob = await canvasToBlob(canvas, "image/webp", 0.96);
+  return {
+    id: `publish-${Date.now()}-${publishSeq++}`,
+    file: meta.file,
+    fileName: meta.fileName,
+    petId: normalizePublishPetId(meta.petId),
+    actionType: meta.actionType,
+    title: meta.title,
+    author: publishAuthorInput.value.trim() || "anonymous",
+    promptUsed: publishDescriptionInput.value.trim(),
+    framesCount: frameCountForAction(meta.actionType),
+    frameDuration: ACTION_FRAME_DURATIONS[meta.actionType],
+    imageBufferBase64: await blobToBase64(webpBlob),
+    previewUrl: previewDataUrlFromSheet(canvas),
+    sheetDataUrl: canvas.toDataURL("image/png"),
+    workspaceDataUrl: meta.workspaceDataUrl || canvas.toDataURL("image/png"),
+    workspaceSpecKey: meta.workspaceSpecKey || meta.specKey,
+    chromaColor: meta.chromaColor ?? (targetColor ? [...targetColor] as [number, number, number] : null),
+    chromaTolerance: meta.chromaTolerance ?? Number(toleranceSlider.value),
+    chromaFeather: meta.chromaFeather ?? Number(featherSlider.value),
+    status: "ready",
+    error: meta.warning || "",
+    specKey: meta.specKey,
+  };
+}
+
+async function reprocessPublishItem(item: PublishItem): Promise<void> {
+  if (!item.file) return;
+  item.status = "processing";
+  item.error = "";
+  renderPublishItems();
+  try {
+    const image = await loadImageFileForPublish(item.file);
+    const processed = processActionImageAutomatically(image, item.actionType);
+    const webpBlob = await canvasToBlob(processed.canvas, "image/webp", 0.96);
+    item.framesCount = processed.framesCount;
+    item.frameDuration = ACTION_FRAME_DURATIONS[item.actionType];
+    item.imageBufferBase64 = await blobToBase64(webpBlob);
+    item.previewUrl = previewDataUrlFromSheet(processed.canvas);
+    item.sheetDataUrl = processed.canvas.toDataURL("image/png");
+    item.specKey = processed.specKey;
+    item.workspaceDataUrl = item.sheetDataUrl;
+    item.workspaceSpecKey = processed.specKey;
+    item.chromaColor = processed.chromaColor;
+    item.chromaTolerance = processed.chromaTolerance;
+    item.chromaFeather = processed.chromaFeather;
+    item.status = "ready";
+    item.error = processed.warning;
+    if (item.id === activePublishItemId) {
+      await loadPublishItemToWorkspace(item);
+    }
+  } catch (err) {
+    item.status = "error";
+    item.error = err instanceof Error ? err.message : String(err);
+  }
+  renderPublishItems();
+}
+
+async function addCurrentWorkspaceToPublishQueue(): Promise<void> {
+  if (!isActionType(publishActionTypeSelect.value)) {
+    setPublishStatus("请先选择动作模式。", true);
+    return;
+  }
+  const actionType = publishActionTypeSelect.value;
+  let canvas: HTMLCanvasElement | null = null;
+  let specKey = currentSpec;
+  if (getFrameCount() === frameCountForAction(actionType)) {
+    canvas = buildRearrangedCanvas();
+  } else if (rawImage) {
+    const processed = processActionImageAutomatically(rawImage, actionType);
+    canvas = processed.canvas;
+    specKey = processed.specKey;
+  }
+  if (!canvas) {
+    alert("请先上传或生成动作图。");
+    return;
+  }
+  const workspaceSnapshot = buildWorkspaceSnapshotCanvas();
+  const petId = normalizePublishPetId(publishPetIdInput.value);
+  publishPetIdInput.value = petId;
+  const title = publishTitleInput.value.trim();
+  const item = await createPublishItemFromCanvas(canvas, {
+    fileName: "当前工作台",
+    petId,
+    actionType,
+    title,
+    specKey,
+    workspaceDataUrl: workspaceSnapshot?.toDataURL("image/png"),
+    workspaceSpecKey: currentSpec,
+    chromaColor: targetColor ? [...targetColor] as [number, number, number] : null,
+    chromaTolerance: Number(toleranceSlider.value),
+    chromaFeather: Number(featherSlider.value),
+    warning: petId && title ? "" : "请填写目标桌宠 ID 和动作标题",
+  });
+  publishItems.unshift(item);
+  activePublishItemId = item.id;
+  renderPublishItems();
+  setPublishStatus("已添加到动作发布列表");
+}
+
+async function addBatchFilesToPublishQueue(files: File[]): Promise<void> {
+  if (files.length === 0) return;
+  batchImportActionsBtn.disabled = true;
+  setPublishStatus(`正在自动处理 ${files.length} 张动作图...`);
+  try {
+    for (const file of files) {
+      const parsed = parsePublishFileName(file.name);
+      setPublishStatus(`正在处理 ${file.name}...`);
+      try {
+        const image = await loadImageFileForPublish(file);
+        const processed = processActionImageAutomatically(image, parsed.actionType);
+        const workspaceDataUrl = await fileToDataUrl(file);
+        const item = await createPublishItemFromCanvas(processed.canvas, {
+          file,
+          fileName: file.name,
+          petId: parsed.petId,
+          actionType: parsed.actionType,
+          title: parsed.title,
+          warning: parsed.warning || processed.warning,
+          specKey: processed.specKey,
+          workspaceDataUrl,
+          workspaceSpecKey: processed.specKey,
+          chromaColor: processed.chromaColor,
+          chromaTolerance: processed.chromaTolerance,
+          chromaFeather: processed.chromaFeather,
+        });
+        publishItems.push(item);
+        if (!activePublishItemId) {
+          await loadPublishItemToWorkspace(item);
+        }
+      } catch (err) {
+        const blank = document.createElement("canvas");
+        blank.width = frameCountForAction(parsed.actionType) * 192;
+        blank.height = 208;
+        const item = await createPublishItemFromCanvas(blank, {
+          file,
+          fileName: file.name,
+          petId: parsed.petId,
+          actionType: parsed.actionType,
+          title: parsed.title,
+          warning: err instanceof Error ? err.message : String(err),
+          specKey: candidateSpecsForAction(parsed.actionType)[0],
+        });
+        item.imageBufferBase64 = "";
+        publishItems.push(item);
+      }
+      renderPublishItems();
+    }
+    setPublishStatus(`已处理 ${files.length} 张动作图，请确认队列后发布。`);
+  } finally {
+    batchImportActionsBtn.disabled = false;
+    batchActionFilesInput.value = "";
+  }
+}
+
+async function publishQueuedActions(items = publishItems, publishToWorkshop = false): Promise<void> {
+  await syncActivePublishItemFromWorkspace();
+  const invalid = items.filter((item) => !!validatePublishItem(item));
+  if (invalid.length > 0) {
+    const proceed = window.confirm(`有 ${invalid.length} 条动作信息不完整，将跳过它们并只处理有效动作。是否继续？`);
+    if (!proceed) return;
+  }
+  const validItems = items.filter((item) => !validatePublishItem(item));
+  if (validItems.length === 0) {
+    alert("没有可导入的有效动作。");
+    return;
+  }
+
+  publishActionsBtn.disabled = true;
+  syncToLingoPetBtn.disabled = true;
+  const activeButton = publishToWorkshop ? syncToLingoPetBtn : publishActionsBtn;
+  activeButton.querySelector("span")!.textContent = publishToWorkshop ? "导入并发布中..." : "正在导入...";
+  setPublishStatus(publishToWorkshop
+    ? `正在发布 ${validItems.length} 个动作并导入到 LingoPet...`
+    : `正在导入 ${validItems.length} 个动作到 LingoPet...`);
+
+  try {
+    const response = await fetch(WORKSHOP_SHARE_API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        createImportManifest: true,
+        publishToWorkshop,
+        items: validItems.map((item) => ({
+          petId: normalizePublishPetId(item.petId),
+          actionType: item.actionType,
+          title: item.title,
+          author: item.author,
+          promptUsed: item.promptUsed,
+          framesCount: item.framesCount,
+          frameDuration: item.frameDuration,
+          imageBufferBase64: item.imageBufferBase64,
+        })),
+      }),
+    });
+    const result = await response.json() as ShareResponse;
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || `HTTP ${response.status}`);
+    }
+    if (publishToWorkshop) {
+      for (const item of validItems) item.status = "published";
+    }
+    renderPublishItems();
+    setPublishStatus(publishToWorkshop
+      ? `已发布 ${validItems.length} 个动作，正在导入到 LingoPet...`
+      : `正在打开 LingoPet 导入 ${validItems.length} 个动作...`);
+    if (result.openAppUrl) {
+      window.location.href = result.openAppUrl;
+    } else {
+      throw new Error("没有收到 LingoPet 导入链接");
+    }
+  } catch (err) {
+    console.error(publishToWorkshop ? "导入并发布失败" : "导入到 LingoPet 失败", err);
+    setPublishStatus(`${publishToWorkshop ? "导入并发布" : "导入到 LingoPet"}失败：${err instanceof Error ? err.message : String(err)}`, true);
+  } finally {
+    publishActionsBtn.querySelector("span")!.textContent = "导入到 LingoPet";
+    syncToLingoPetBtn.querySelector("span")!.textContent = "导入并发布";
+    updatePublishButtons();
+  }
+}
+
+publishAuthorInput.value = localStorage.getItem("lingopet_workshop_author") || "";
+publishAuthorInput.addEventListener("input", () => {
+  localStorage.setItem("lingopet_workshop_author", publishAuthorInput.value.trim());
+});
+
+publishActionTypeSelect.addEventListener("change", () => {
+  if (isActionType(publishActionTypeSelect.value)) {
+    currentMode = publishActionTypeSelect.value;
+    modeButtons.forEach((button) => button.classList.toggle("active", button.dataset.mode === currentMode));
+    updatePrompt();
+  }
+  updatePublishButtons();
+});
+
+addCurrentActionBtn.addEventListener("click", () => {
+  void addCurrentWorkspaceToPublishQueue().catch((err) => {
+    console.error(err);
+    setPublishStatus(`添加到发布列表失败：${err instanceof Error ? err.message : String(err)}`, true);
+  });
+});
+
+batchImportActionsBtn.addEventListener("click", () => {
+  batchActionFilesInput.click();
+});
+
+batchActionFilesInput.addEventListener("change", () => {
+  const files = Array.from(batchActionFilesInput.files || []);
+  void addBatchFilesToPublishQueue(files).catch((err) => {
+    console.error(err);
+    setPublishStatus(`批量导入失败：${err instanceof Error ? err.message : String(err)}`, true);
+  });
+});
+
+publishActionsBtn.addEventListener("click", () => {
+  void publishQueuedActions(publishItems, false);
+});
+
+syncToLingoPetBtn.addEventListener("click", () => {
+  void publishQueuedActions(publishItems, true);
+});
+
+[publishPetIdInput, publishTitleInput].forEach((input) => {
+  input.addEventListener("input", updatePublishButtons);
+});
+
 copySheetBtn.addEventListener("click", () => {
   const outCanvas = buildRearrangedCanvas();
   if (!outCanvas) return;
 
   outCanvas.toBlob(async (blob) => {
     if (!blob) {
-      alert("复制拼合图像失败！");
+      alert("复制动作图失败");
       return;
     }
     try {
@@ -1852,16 +3114,16 @@ copySheetBtn.addEventListener("click", () => {
 
       const span = copySheetBtn.querySelector("span");
       if (span) {
-        span.textContent = "✓ 已成功复制 1*n 精灵图到剪贴板！";
+        span.textContent = "已复制";
         copySheetBtn.style.background = "var(--success)";
         setTimeout(() => {
-          span.textContent = "一键复制拼合动作图";
+          span.textContent = "一键复制";
           copySheetBtn.style.background = "";
         }, 2000);
       }
     } catch (err) {
-      console.error("剪贴板写入失败:", err);
-      alert("复制失败，请检查浏览器剪贴板权限或在安全上下文(HTTPS/Localhost)下使用。");
+      console.error("剪贴板写入失败", err);
+      alert("复制失败，请检查浏览器剪贴板权限，或在 HTTPS/Localhost 下使用。");
     }
   }, "image/png");
 });
@@ -1875,7 +3137,7 @@ exportSheetBtn.addEventListener("click", () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `vibepet_1x${currentSpec}_sheet.png`;
+    a.download = `vibepet_1x${getFrameCount()}_sheet.png`;
     a.click();
     URL.revokeObjectURL(url);
   }, "image/png");
@@ -1905,7 +3167,7 @@ exportZipBtn.addEventListener("click", async () => {
     const url = URL.createObjectURL(zipBlob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `vibepet_${currentSpec}_frames.zip`;
+    a.download = `vibepet_${getFrameCount()}_frames.zip`;
     a.click();
     URL.revokeObjectURL(url);
 
@@ -1933,14 +3195,15 @@ function resizeWorkspace() {
   const wrapper = document.querySelector(".canvas-wrapper");
   if (!container || !wrapper) return;
 
-  const w = 768;
-  const h = currentSpec === 8 ? 416 : 208;
+  const spec = getCurrentGridSpec();
+  const w = spec.cols * 192;
+  const h = spec.rows * 208;
 
   const rect = wrapper.getBoundingClientRect();
   
   // 留出合适 margin 和安全高度（Badge top: -36px, bottom: 208+8px 悬浮在外面占用的高）
   const padX = 32;
-  const padY = currentSpec === 8 ? 96 : 72; 
+  const padY = spec.rows > 1 ? 96 : 72;
 
   const scaleX = (rect.width - padX) / w;
   const scaleY = (rect.height - padY) / h;
@@ -1963,7 +3226,7 @@ const canvasWrapperEl = document.querySelector(".canvas-wrapper") as HTMLElement
 
 // Alt + 滚轮缩放整个画布
 canvasWrapperEl.addEventListener("wheel", (e) => {
-  if (e.altKey) {
+  if (e.ctrlKey) {
     e.preventDefault();
     const zoomFactor = e.deltaY < 0 ? 1.05 : 0.95;
     canvasZoomFactor = Math.min(Math.max(canvasZoomFactor * zoomFactor, 0.15), 6.0);
