@@ -6,6 +6,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, "index.html"),
+        workshop: resolve(__dirname, "workshop.html"),
         admin: resolve(__dirname, "admin.html"),
       },
     },

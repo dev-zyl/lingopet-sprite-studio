@@ -1,6 +1,8 @@
 import "./style.css";
 import JSZip from "jszip";
 
+const isSimpleStudio = document.body.classList.contains("simple-studio");
+
 // ── 提示词数据库定义 ──
 const PROMPT_DATABASE: Record<string, Record<string, string>> = {
   focus: {
@@ -105,17 +107,43 @@ if (inlineExportActionsSlot && exportActions) {
   inlineExportActionsSlot.append(exportActions);
   document.querySelector(".export-card")?.classList.add("export-card-empty");
 }
-document.querySelector(".publish-card-header h3")!.textContent = "动作发布";
-document.querySelector(".publish-card-header p")!.textContent = "上方队列用于批量动作；下方信息用于当前工作台单张动作。";
+if (isSimpleStudio) {
+  document.querySelector(".publish-card")?.remove();
+}
+if (isSimpleStudio) {
+  const rightPanelBody = document.querySelector(".right-panel .panel-body");
+  const exportCard = document.querySelector(".export-card");
+  if (rightPanelBody) {
+    workspaceControls.classList.add("simple-sidebar-tools");
+    rightPanelBody.append(workspaceControls);
+    if (exportCard) rightPanelBody.append(exportCard);
+  }
+}
+if (!isSimpleStudio) {
+  document.querySelector(".publish-card-header h3")!.textContent = "动作发布";
+  document.querySelector(".publish-card-header p")!.textContent = "上方队列用于批量动作；下方信息用于当前工作台单张动作。";
+}
 copySheetBtn.querySelector("strong")!.textContent = "一键复制";
 exportSheetBtn.querySelector("strong")!.textContent = "导出动作";
 exportZipBtn.querySelector("strong")!.textContent = "逐帧导出";
-addCurrentActionBtn.querySelector("span")!.textContent = "添加到发布列表";
-batchImportActionsBtn.querySelector("span")!.textContent = "批量导入";
-publishActionsBtn.querySelector("span")!.textContent = "导入到 LingoPet";
+colorPickerBtn.title = "吸管去背景";
+colorPickerBtn.setAttribute("aria-label", "吸管去背景");
+eraserToolBtn.title = "橡皮擦";
+eraserToolBtn.setAttribute("aria-label", "橡皮擦");
+copySheetBtn.title = "一键复制动作图";
+copySheetBtn.setAttribute("aria-label", "一键复制动作图");
+exportSheetBtn.title = "导出动作图";
+exportSheetBtn.setAttribute("aria-label", "导出动作图");
+exportZipBtn.title = "逐帧导出 ZIP";
+exportZipBtn.setAttribute("aria-label", "逐帧导出 ZIP");
+if (!isSimpleStudio) {
+  addCurrentActionBtn.querySelector("span")!.textContent = "添加到发布列表";
+  batchImportActionsBtn.querySelector("span")!.textContent = "批量导入";
+  publishActionsBtn.querySelector("span")!.textContent = "导入到 LingoPet";
+}
 const publishActionsRow = document.querySelector(".publish-actions");
 const publishFields = document.querySelector(".publish-fields");
-if (publishActionsRow && publishFields) {
+if (!isSimpleStudio && publishActionsRow && publishFields) {
   publishActionsRow.replaceChildren(batchImportActionsBtn, publishActionsBtn, addCurrentActionBtn);
   const queueLabel = document.createElement("div");
   queueLabel.className = "publish-section-label publish-queue-label";
@@ -128,29 +156,38 @@ if (publishActionsRow && publishFields) {
 }
 
 // 📐 规格选择按钮获取
-addCurrentActionBtn.querySelector("span")!.textContent = "添加到发布列表";
+if (!isSimpleStudio) {
+  addCurrentActionBtn.querySelector("span")!.textContent = "添加到发布列表";
+}
 const emptyActionOption = document.createElement("option");
 emptyActionOption.value = "";
 emptyActionOption.textContent = "请选择";
-publishActionTypeSelect.prepend(emptyActionOption);
-publishActionTypeSelect.value = "";
+if (!isSimpleStudio) {
+  publishActionTypeSelect.prepend(emptyActionOption);
+  publishActionTypeSelect.value = "";
+}
 const syncToLingoPetBtn = document.createElement("button");
 syncToLingoPetBtn.id = "sync-to-lingopet-btn";
 syncToLingoPetBtn.className = "publish-submit-btn secondary-sync";
 syncToLingoPetBtn.type = "button";
 syncToLingoPetBtn.innerHTML = `<span>导入并发布</span>`;
-publishActionsRow?.append(syncToLingoPetBtn);
+if (!isSimpleStudio) {
+  publishActionsRow?.append(syncToLingoPetBtn);
+}
 
 const toggleToolsBtn = document.createElement("button");
 toggleToolsBtn.id = "toggle-tools-btn";
 toggleToolsBtn.className = "action-btn";
 toggleToolsBtn.type = "button";
+toggleToolsBtn.title = "显示或隐藏工具面板";
+toggleToolsBtn.setAttribute("aria-label", "隐藏工具面板");
 toggleToolsBtn.setAttribute("aria-pressed", "false");
 toggleToolsBtn.innerHTML = `<span>隐藏工具面板</span>`;
 workspaceTopBar.insertBefore(toggleToolsBtn, workspaceTopBar.querySelector(".history-controls"));
 toggleToolsBtn.addEventListener("click", () => {
   const collapsed = workspace.classList.toggle("tools-collapsed");
   toggleToolsBtn.setAttribute("aria-pressed", String(collapsed));
+  toggleToolsBtn.setAttribute("aria-label", collapsed ? "显示工具面板" : "隐藏工具面板");
   toggleToolsBtn.querySelector("span")!.textContent = collapsed ? "显示工具面板" : "隐藏工具面板";
   requestAnimationFrame(resizeWorkspace);
 });
@@ -159,17 +196,29 @@ const spec4Btn = document.getElementById("spec-4-btn") as HTMLButtonElement;
 const spec42x2Btn = document.getElementById("spec-4-2x2-btn") as HTMLButtonElement;
 const spec8Btn = document.getElementById("spec-8-btn") as HTMLButtonElement;
 const spec81x8Btn = document.getElementById("spec-8-1x8-btn") as HTMLButtonElement;
-if (publishActionsRow && publishFields) {
+spec4Btn.title = "1x4";
+spec4Btn.setAttribute("aria-label", "选择 1x4 规格");
+spec42x2Btn.title = "2x2";
+spec42x2Btn.setAttribute("aria-label", "选择 2x2 规格");
+spec81x8Btn.title = "1x8";
+spec81x8Btn.setAttribute("aria-label", "选择 1x8 规格");
+spec8Btn.title = "2x4";
+spec8Btn.setAttribute("aria-label", "选择 2x4 规格");
+document.documentElement.dataset.theme = "day";
+
+const topWorkflow = document.createElement("div");
+topWorkflow.className = "top-workflow";
+const specSwitcher = document.createElement("div");
+specSwitcher.className = "top-spec-switcher";
+specSwitcher.title = "切图动作网格规格";
+specSwitcher.setAttribute("aria-label", "切图动作网格规格");
+specSwitcher.append(spec4Btn, spec42x2Btn, spec81x8Btn, spec8Btn);
+topWorkflow.append(specSwitcher);
+workspaceTopBar.insertBefore(topWorkflow, workspaceTopBar.querySelector(".history-controls"));
+
+if (!isSimpleStudio && publishActionsRow && publishFields) {
   publishActionsRow.replaceChildren(batchImportActionsBtn, publishActionsBtn);
   publishActionsRow.append(syncToLingoPetBtn);
-  const topWorkflow = document.createElement("div");
-  topWorkflow.className = "top-workflow";
-  const specSwitcher = document.createElement("div");
-  specSwitcher.className = "top-spec-switcher";
-  specSwitcher.title = "切图动作网格规格";
-  specSwitcher.append(spec4Btn, spec42x2Btn, spec81x8Btn, spec8Btn);
-  topWorkflow.append(specSwitcher);
-  workspaceTopBar.insertBefore(topWorkflow, workspaceTopBar.querySelector(".history-controls"));
   const currentActionPanel = document.createElement("div");
   currentActionPanel.className = "control-card current-action-tool-card";
   currentActionPanel.innerHTML = `<h3><span class="card-icon">+</span>当前工作台动作信息</h3>`;
@@ -262,6 +311,7 @@ let isEraserActive = false;
 let isDrawingEraser = false;
 let lastEraserX = 0;
 let lastEraserY = 0;
+let hasLastEraserPoint = false;
 
 let userGuideX = 60; // 默认偏左自定义对齐辅助线，所有格子内相对同步，支持拖拽
 let userGuideY = 60; // 默认偏上自定义对齐辅助线，所有格子内相对同步，支持拖拽
@@ -371,6 +421,20 @@ interface GridSpec {
   rows: number;
 }
 
+interface CropBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+interface CropCell {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 const GRID_SPECS: Record<GridSpecKey, GridSpec> = {
   "4-1x4": { frameCount: 4, cols: 4, rows: 1 },
   "4-2x2": { frameCount: 4, cols: 2, rows: 2 },
@@ -420,8 +484,567 @@ function getFrameIndexAt(mx: number, my: number): number | null {
   return idx >= 0 && idx < spec.frameCount ? idx : null;
 }
 
+function getCanvasPointer(e: MouseEvent | WheelEvent): { mx: number; my: number; scaleX: number; scaleY: number } | null {
+  const container = document.getElementById("canvas-container");
+  if (!container) return null;
+  const rect = container.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return null;
+  const scaleX = mainCanvas.width / rect.width;
+  const scaleY = mainCanvas.height / rect.height;
+  return {
+    mx: (e.clientX - rect.left) * scaleX,
+    my: (e.clientY - rect.top) * scaleY,
+    scaleX,
+    scaleY,
+  };
+}
+
 function getSourceGridSpec(): GridSpec {
   return getCurrentGridSpec();
+}
+
+function standardizerOutputSpecForFrameCount(frameCount: number): GridSpecKey {
+  return frameCount === 8 ? "8-2x4" : "4-1x4";
+}
+
+function isStandardSpriteSheet(image: HTMLImageElement, specKey = detectGridSpecFromImage(image)): boolean {
+  const spec = GRID_SPECS[specKey];
+  return image.naturalWidth === spec.cols * 192 && image.naturalHeight === spec.rows * 208;
+}
+
+function loadImageToWorkspace(image: HTMLImageElement, specKey: GridSpecKey, clearFields = true): void {
+  setGridSpecSilently(specKey);
+  rawImage = image;
+  if (clearFields) clearCurrentActionFields();
+  initWorkspace();
+}
+
+function imageFromCanvas(canvas: HTMLCanvasElement): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("标准化后的图片载入失败。"));
+    img.src = canvas.toDataURL("image/png");
+  });
+}
+
+function createSpriteStandardizer() {
+  const overlay = document.createElement("div");
+  overlay.className = "standardizer-overlay";
+  overlay.setAttribute("aria-hidden", "true");
+  overlay.innerHTML = `
+    <section class="standardizer-shell" role="dialog" aria-modal="true" aria-label="标准化裁剪">
+      <header class="standardizer-header">
+        <div>
+          <p class="standardizer-kicker">标准化裁剪</p>
+          <h2>把非标准精灵图整理成 192×208 横版帧</h2>
+        </div>
+        <button class="standardizer-close" type="button" aria-label="关闭">×</button>
+      </header>
+      <div class="standardizer-steps" aria-label="处理步骤">
+        <span class="active">1 选规格</span>
+        <span class="active">2 调框</span>
+        <span>3 应用到工作台</span>
+      </div>
+      <div class="standardizer-body">
+        <aside class="standardizer-panel">
+          <div class="standardizer-section">
+            <h3>源图布局</h3>
+            <div class="standardizer-specs">
+              <button type="button" data-spec="4-1x4">4帧 1×4</button>
+              <button type="button" data-spec="4-2x2">4帧 2×2</button>
+              <button type="button" data-spec="8-1x8">8帧 1×8</button>
+              <button type="button" data-spec="8-2x4">8帧 2×4</button>
+            </div>
+          </div>
+          <div class="standardizer-section">
+            <h3>当前帧</h3>
+            <div class="standardizer-frame-tabs"></div>
+            <label class="standardizer-range">
+              <span>裁剪框倍率 <strong data-role="scale-text">1.00</strong></span>
+              <input type="range" min="0.45" max="1.8" step="0.01" value="1" data-role="scale">
+            </label>
+          </div>
+          <div class="standardizer-actions">
+            <button type="button" data-action="smart-all" class="primary-soft">自动框选全部</button>
+            <button type="button" data-action="smart-current">只重算当前帧</button>
+            <button type="button" data-action="sync-size">当前大小应用到全部</button>
+            <button type="button" data-action="sync-y">当前高度应用到全部</button>
+            <button type="button" data-action="reset">重置裁剪框</button>
+          </div>
+        </aside>
+        <main class="standardizer-work">
+          <div class="standardizer-toolbar">
+            <span data-role="status">拖动裁剪框，右下角可等比例缩放。</span>
+            <button type="button" data-action="fit">适配视图</button>
+          </div>
+          <div class="standardizer-canvas-wrap">
+            <canvas class="standardizer-source"></canvas>
+          </div>
+          <div class="standardizer-preview-card">
+            <div class="standardizer-preview-head">
+              <span>输出预览</span>
+              <strong data-role="output-size">768×208</strong>
+            </div>
+            <div class="standardizer-preview-wrap">
+              <canvas class="standardizer-output"></canvas>
+            </div>
+          </div>
+        </main>
+      </div>
+      <footer class="standardizer-footer">
+        <button type="button" data-action="cancel">取消</button>
+        <button type="button" data-action="apply" class="standardizer-apply">应用到工作台</button>
+      </footer>
+    </section>
+  `;
+  document.body.append(overlay);
+
+  const sourceCanvas = overlay.querySelector(".standardizer-source") as HTMLCanvasElement;
+  const outputCanvas = overlay.querySelector(".standardizer-output") as HTMLCanvasElement;
+  const sourceCtx = sourceCanvas.getContext("2d")!;
+  const outputCtx = outputCanvas.getContext("2d")!;
+  const sourceWrap = overlay.querySelector(".standardizer-canvas-wrap") as HTMLElement;
+  const statusEl = overlay.querySelector('[data-role="status"]') as HTMLElement;
+  const outputSizeEl = overlay.querySelector('[data-role="output-size"]') as HTMLElement;
+  const frameTabs = overlay.querySelector(".standardizer-frame-tabs") as HTMLElement;
+  const scaleInput = overlay.querySelector('[data-role="scale"]') as HTMLInputElement;
+  const scaleText = overlay.querySelector('[data-role="scale-text"]') as HTMLElement;
+  const specButtons = [...overlay.querySelectorAll<HTMLButtonElement>(".standardizer-specs button")];
+
+  let sourceImage: HTMLImageElement | null = null;
+  let sourceSpec: GridSpecKey = "4-1x4";
+  let cells: CropCell[] = [];
+  let boxes: CropBox[] = [];
+  let selected = 0;
+  let zoom = 1;
+  let pointerMode: "none" | "move" | "resize" = "none";
+  let dragOffset = { x: 0, y: 0 };
+  let resizeAnchor = { x: 0, y: 0 };
+
+  const aspect = () => 192 / 208;
+  const frameCount = () => GRID_SPECS[sourceSpec].frameCount;
+  const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+
+  function makeCells(): void {
+    if (!sourceImage) return;
+    const spec = GRID_SPECS[sourceSpec];
+    cells = [];
+    for (let r = 0; r < spec.rows; r++) {
+      for (let c = 0; c < spec.cols; c++) {
+        const x1 = Math.round((c * sourceImage.naturalWidth) / spec.cols);
+        const x2 = Math.round(((c + 1) * sourceImage.naturalWidth) / spec.cols);
+        const y1 = Math.round((r * sourceImage.naturalHeight) / spec.rows);
+        const y2 = Math.round(((r + 1) * sourceImage.naturalHeight) / spec.rows);
+        cells.push({ x: x1, y: y1, w: x2 - x1, h: y2 - y1 });
+      }
+    }
+  }
+
+  function clampBox(box: CropBox): CropBox {
+    if (!sourceImage) return box;
+    let w = Math.max(12, Math.round(box.w));
+    let h = Math.round(w / aspect());
+    if (h > sourceImage.naturalHeight) {
+      h = sourceImage.naturalHeight;
+      w = Math.round(h * aspect());
+    }
+    if (w > sourceImage.naturalWidth) {
+      w = sourceImage.naturalWidth;
+      h = Math.round(w / aspect());
+    }
+    return {
+      x: clamp(Math.round(box.x), 0, Math.max(0, sourceImage.naturalWidth - w)),
+      y: clamp(Math.round(box.y), 0, Math.max(0, sourceImage.naturalHeight - h)),
+      w,
+      h,
+    };
+  }
+
+  function makeBoxInCell(cell: CropCell, scale = 1): CropBox {
+    let w = cell.w;
+    let h = Math.round(w / aspect());
+    if (h > cell.h) {
+      h = cell.h;
+      w = Math.round(h * aspect());
+    }
+    w = Math.max(12, Math.round(w * scale));
+    h = Math.max(12, Math.round(h * scale));
+    return clampBox({
+      x: Math.round(cell.x + (cell.w - w) / 2),
+      y: Math.round(cell.y + (cell.h - h) / 2),
+      w,
+      h,
+    });
+  }
+
+  function resetBoxes(): void {
+    makeCells();
+    boxes = cells.slice(0, frameCount()).map((cell) => makeBoxInCell(cell));
+    selected = 0;
+    syncScale();
+    renderFrameTabs();
+    draw();
+  }
+
+  function renderFrameTabs(): void {
+    frameTabs.innerHTML = "";
+    boxes.forEach((_, index) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = String(index + 1);
+      btn.className = index === selected ? "active" : "";
+      btn.addEventListener("click", () => {
+        selected = index;
+        syncScale();
+        renderFrameTabs();
+        draw();
+      });
+      frameTabs.append(btn);
+    });
+  }
+
+  function syncScale(): void {
+    const box = boxes[selected];
+    const cell = cells[selected];
+    if (!box || !cell) return;
+    const base = makeBoxInCell(cell);
+    const scale = box.w / base.w;
+    scaleInput.value = String(clamp(scale, Number(scaleInput.min), Number(scaleInput.max)));
+    scaleText.textContent = scale.toFixed(2);
+  }
+
+  function setSelectedScale(scale: number): void {
+    const box = boxes[selected];
+    const cell = cells[selected];
+    if (!box || !cell) return;
+    const base = makeBoxInCell(cell);
+    const cx = box.x + box.w / 2;
+    const cy = box.y + box.h / 2;
+    boxes[selected] = clampBox({
+      x: Math.round(cx - (base.w * scale) / 2),
+      y: Math.round(cy - (base.h * scale) / 2),
+      w: Math.round(base.w * scale),
+      h: Math.round(base.h * scale),
+    });
+    syncScale();
+    draw();
+  }
+
+  function canvasPos(evt: PointerEvent): { x: number; y: number } {
+    const rect = sourceCanvas.getBoundingClientRect();
+    return {
+      x: ((evt.clientX - rect.left) / Math.max(1, rect.width)) * sourceCanvas.width / zoom,
+      y: ((evt.clientY - rect.top) / Math.max(1, rect.height)) * sourceCanvas.height / zoom,
+    };
+  }
+
+  function hitBox(point: { x: number; y: number }): number {
+    for (let i = boxes.length - 1; i >= 0; i--) {
+      const box = boxes[i];
+      if (point.x >= box.x && point.x <= box.x + box.w && point.y >= box.y && point.y <= box.y + box.h) return i;
+    }
+    return -1;
+  }
+
+  function hitHandle(point: { x: number; y: number }, box: CropBox): boolean {
+    const size = Math.max(10, 18 / zoom);
+    return point.x >= box.x + box.w - size && point.y >= box.y + box.h - size;
+  }
+
+  function fitView(): void {
+    if (!sourceImage) return;
+    const maxW = Math.max(240, sourceWrap.clientWidth - 28);
+    const maxH = Math.max(240, sourceWrap.clientHeight - 28);
+    zoom = Math.min(1, maxW / sourceImage.naturalWidth, maxH / sourceImage.naturalHeight);
+    draw();
+  }
+
+  function isForegroundPixel(data: Uint8ClampedArray, offset: number, bgColors: [number, number, number][]): boolean {
+    if (data[offset + 3] < 24) return false;
+    const r = data[offset];
+    const g = data[offset + 1];
+    const b = data[offset + 2];
+    if (g > 145 && r < 145 && b < 145 && g - r > 28 && g - b > 28) return false;
+    return !bgColors.some(([br, bg, bb]) => Math.hypot(r - br, g - bg, b - bb) <= 54);
+  }
+
+  function smartFit(index: number): void {
+    if (!sourceImage || !cells[index]) return;
+    const cell = cells[index];
+    const scan = document.createElement("canvas");
+    scan.width = sourceImage.naturalWidth;
+    scan.height = sourceImage.naturalHeight;
+    const scanCtx = scan.getContext("2d", { willReadFrequently: true });
+    if (!scanCtx) return;
+    scanCtx.drawImage(sourceImage, 0, 0);
+    const imageData = scanCtx.getImageData(0, 0, scan.width, scan.height);
+    const bgColors = estimateBorderColors(imageData);
+    const data = imageData.data;
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (let y = cell.y; y < cell.y + cell.h; y++) {
+      for (let x = cell.x; x < cell.x + cell.w; x++) {
+        const offset = (y * scan.width + x) * 4;
+        if (!isForegroundPixel(data, offset, bgColors)) continue;
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x);
+        maxY = Math.max(maxY, y);
+      }
+    }
+    if (!Number.isFinite(minX)) return;
+    const pad = Math.max(12, Math.round(Math.min(cell.w, cell.h) * 0.045));
+    minX -= pad;
+    minY -= pad;
+    maxX += pad;
+    maxY += pad;
+    const contentW = maxX - minX + 1;
+    const contentH = maxY - minY + 1;
+    let w = Math.max(contentW, Math.round(contentH * aspect()));
+    let h = Math.round(w / aspect());
+    if (h < contentH) {
+      h = contentH;
+      w = Math.round(h * aspect());
+    }
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    boxes[index] = clampBox({
+      x: Math.round(cx - w / 2),
+      y: Math.round(cy - h / 2),
+      w,
+      h,
+    });
+  }
+
+  function smartFitAll(): void {
+    boxes.forEach((_, index) => smartFit(index));
+    syncScale();
+    draw();
+  }
+
+  function syncCurrentSizeToAll(): void {
+    const ref = boxes[selected];
+    if (!ref) return;
+    boxes = boxes.map((box) => {
+      const cx = box.x + box.w / 2;
+      const cy = box.y + box.h / 2;
+      return clampBox({ x: Math.round(cx - ref.w / 2), y: Math.round(cy - ref.h / 2), w: ref.w, h: ref.h });
+    });
+    syncScale();
+    draw();
+  }
+
+  function syncCurrentYToAll(): void {
+    const ref = boxes[selected];
+    if (!ref) return;
+    const cy = ref.y + ref.h / 2;
+    boxes = boxes.map((box) => clampBox({ ...box, y: Math.round(cy - box.h / 2) }));
+    draw();
+  }
+
+  function buildOutput(): HTMLCanvasElement {
+    if (!sourceImage) return outputCanvas;
+    const outputSpec = GRID_SPECS[standardizerOutputSpecForFrameCount(frameCount())];
+    outputCanvas.width = outputSpec.cols * 192;
+    outputCanvas.height = outputSpec.rows * 208;
+    outputCtx.clearRect(0, 0, outputCanvas.width, outputCanvas.height);
+    outputCtx.imageSmoothingEnabled = false;
+    boxes.slice(0, frameCount()).forEach((box, index) => {
+      const col = index % outputSpec.cols;
+      const row = Math.floor(index / outputSpec.cols);
+      outputCtx.drawImage(sourceImage!, box.x, box.y, box.w, box.h, col * 192, row * 208, 192, 208);
+    });
+    outputSizeEl.textContent = outputCanvas.width + "×" + outputCanvas.height;
+    return outputCanvas;
+  }
+
+  function draw(): void {
+    if (!sourceImage) return;
+    sourceCanvas.width = Math.max(1, Math.round(sourceImage.naturalWidth * zoom));
+    sourceCanvas.height = Math.max(1, Math.round(sourceImage.naturalHeight * zoom));
+    sourceCtx.clearRect(0, 0, sourceCanvas.width, sourceCanvas.height);
+    sourceCtx.imageSmoothingEnabled = false;
+    sourceCtx.drawImage(sourceImage, 0, 0, sourceCanvas.width, sourceCanvas.height);
+    sourceCtx.save();
+    sourceCtx.scale(zoom, zoom);
+    cells.slice(0, frameCount()).forEach((cell, index) => {
+      sourceCtx.lineWidth = 1 / zoom;
+      sourceCtx.strokeStyle = "rgba(255,255,255,0.28)";
+      sourceCtx.strokeRect(cell.x, cell.y, cell.w, cell.h);
+      sourceCtx.fillStyle = "rgba(16,185,129,0.9)";
+      sourceCtx.fillRect(cell.x, cell.y, 26 / zoom, 20 / zoom);
+      sourceCtx.setTransform(1, 0, 0, 1, 0, 0);
+      sourceCtx.fillStyle = "#fff";
+      sourceCtx.font = "700 12px system-ui";
+      sourceCtx.fillText(String(index + 1), cell.x * zoom + 8, cell.y * zoom + 14);
+      sourceCtx.setTransform(zoom, 0, 0, zoom, 0, 0);
+    });
+    boxes.slice(0, frameCount()).forEach((box, index) => {
+      const active = index === selected;
+      sourceCtx.fillStyle = active ? "rgba(56,189,248,.12)" : "rgba(34,197,94,.08)";
+      sourceCtx.strokeStyle = active ? "#38bdf8" : "#22c55e";
+      sourceCtx.lineWidth = (active ? 3 : 2) / zoom;
+      sourceCtx.fillRect(box.x, box.y, box.w, box.h);
+      sourceCtx.strokeRect(box.x, box.y, box.w, box.h);
+      const handle = Math.max(10, 15 / zoom);
+      sourceCtx.fillStyle = active ? "#38bdf8" : "#22c55e";
+      sourceCtx.fillRect(box.x + box.w - handle, box.y + box.h - handle, handle, handle);
+    });
+    sourceCtx.restore();
+    const box = boxes[selected];
+    if (box) {
+      statusEl.textContent = "第 " + (selected + 1) + " 帧：源裁剪 " + Math.round(box.w) + "×" + Math.round(box.h) + "，输出 192×208";
+    }
+    renderFrameTabs();
+    buildOutput();
+  }
+
+  function setSpec(specKey: GridSpecKey): void {
+    sourceSpec = specKey;
+    specButtons.forEach((button) => button.classList.toggle("active", button.dataset.spec === specKey));
+    resetBoxes();
+    smartFitAll();
+  }
+
+  sourceCanvas.addEventListener("pointerdown", (evt) => {
+    if (!sourceImage) return;
+    const point = canvasPos(evt);
+    const hit = hitBox(point);
+    if (hit < 0) return;
+    selected = hit;
+    const box = boxes[selected];
+    pointerMode = hitHandle(point, box) ? "resize" : "move";
+    dragOffset = { x: point.x - box.x, y: point.y - box.y };
+    resizeAnchor = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+    sourceCanvas.setPointerCapture(evt.pointerId);
+    syncScale();
+    draw();
+  });
+
+  sourceCanvas.addEventListener("pointermove", (evt) => {
+    if (pointerMode === "none" || !sourceImage) return;
+    const point = canvasPos(evt);
+    const box = boxes[selected];
+    if (!box) return;
+    if (pointerMode === "move") {
+      boxes[selected] = clampBox({ ...box, x: Math.round(point.x - dragOffset.x), y: Math.round(point.y - dragOffset.y) });
+    } else {
+      const dx = Math.abs(point.x - resizeAnchor.x) * 2;
+      const dy = Math.abs(point.y - resizeAnchor.y) * 2;
+      const w = Math.max(dx, dy * aspect());
+      const h = w / aspect();
+      boxes[selected] = clampBox({
+        x: Math.round(resizeAnchor.x - w / 2),
+        y: Math.round(resizeAnchor.y - h / 2),
+        w: Math.round(w),
+        h: Math.round(h),
+      });
+      syncScale();
+    }
+    draw();
+  });
+
+  sourceCanvas.addEventListener("pointerup", (evt) => {
+    pointerMode = "none";
+    try {
+      sourceCanvas.releasePointerCapture(evt.pointerId);
+    } catch {}
+  });
+
+  sourceCanvas.addEventListener("wheel", (evt) => {
+    if (!sourceImage) return;
+    evt.preventDefault();
+    const factor = evt.deltaY < 0 ? 0.96 : 1.04;
+    const box = boxes[selected];
+    if (!box) return;
+    const cx = box.x + box.w / 2;
+    const cy = box.y + box.h / 2;
+    boxes[selected] = clampBox({
+      x: Math.round(cx - (box.w * factor) / 2),
+      y: Math.round(cy - (box.h * factor) / 2),
+      w: Math.round(box.w * factor),
+      h: Math.round(box.h * factor),
+    });
+    syncScale();
+    draw();
+  }, { passive: false });
+
+  scaleInput.addEventListener("input", () => setSelectedScale(Number(scaleInput.value)));
+  specButtons.forEach((button) => {
+    button.addEventListener("click", () => setSpec(button.dataset.spec as GridSpecKey));
+  });
+  overlay.querySelector(".standardizer-close")?.addEventListener("click", close);
+  overlay.querySelector('[data-action="cancel"]')?.addEventListener("click", close);
+  overlay.querySelector('[data-action="fit"]')?.addEventListener("click", fitView);
+  overlay.querySelector('[data-action="smart-all"]')?.addEventListener("click", smartFitAll);
+  overlay.querySelector('[data-action="smart-current"]')?.addEventListener("click", () => {
+    smartFit(selected);
+    syncScale();
+    draw();
+  });
+  overlay.querySelector('[data-action="sync-size"]')?.addEventListener("click", syncCurrentSizeToAll);
+  overlay.querySelector('[data-action="sync-y"]')?.addEventListener("click", syncCurrentYToAll);
+  overlay.querySelector('[data-action="reset"]')?.addEventListener("click", resetBoxes);
+  overlay.querySelector('[data-action="apply"]')?.addEventListener("click", async () => {
+    const out = buildOutput();
+    const image = await imageFromCanvas(out);
+    loadImageToWorkspace(image, standardizerOutputSpecForFrameCount(frameCount()), true);
+    close();
+  });
+
+  function open(image: HTMLImageElement, initialSpec: GridSpecKey): void {
+    sourceImage = image;
+    overlay.classList.add("open");
+    overlay.setAttribute("aria-hidden", "false");
+    setSpec(initialSpec);
+    requestAnimationFrame(fitView);
+  }
+
+  function close(): void {
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden", "true");
+    pointerMode = "none";
+  }
+
+  return { open, close };
+}
+
+const spriteStandardizer = createSpriteStandardizer();
+
+function openStandardizerForImage(image: HTMLImageElement, initialSpec = detectGridSpecFromImage(image)): void {
+  spriteStandardizer.open(image, initialSpec);
+}
+
+const standardizeBtn = document.createElement("button");
+standardizeBtn.id = "standardize-crop-btn";
+standardizeBtn.className = "action-btn standardize-crop-btn";
+standardizeBtn.type = "button";
+standardizeBtn.title = "标准化裁剪";
+standardizeBtn.setAttribute("aria-label", "标准化裁剪");
+standardizeBtn.innerHTML = "<span>标准化裁剪</span>";
+standardizeBtn.addEventListener("click", () => {
+  if (rawImage) openStandardizerForImage(rawImage, currentSpec);
+});
+workspaceTopBar.insertBefore(standardizeBtn, workspaceTopBar.querySelector(".history-controls"));
+if (isSimpleStudio) {
+  const previewHeader = document.querySelector(".right-panel .panel-header");
+  const canvasHeader = document.querySelector(".center-panel .panel-header");
+  const historyControls = document.querySelector(".history-controls");
+  if (previewHeader) {
+    previewHeader.append(resetBtn);
+  }
+  if (canvasHeader && historyControls) {
+    const canvasHeaderTools = document.createElement("div");
+    canvasHeaderTools.className = "simple-canvas-header-tools";
+    const canvasHeaderActions = document.createElement("div");
+    canvasHeaderActions.className = "simple-canvas-header-actions";
+    canvasHeaderActions.append(standardizeBtn, historyControls);
+    canvasHeaderTools.append(topWorkflow, canvasHeaderActions);
+    canvasHeader.append(canvasHeaderTools);
+  }
 }
 
 // ── AIGC API 配置与大模型生成交互 ──
@@ -447,10 +1070,10 @@ apiModelInput.addEventListener("input", () => {
 apiConfigToggle.addEventListener("click", () => {
   const isHidden = apiConfigFields.style.display === "none";
   apiConfigFields.style.display = isHidden ? "flex" : "none";
-  apiConfigToggle.textContent = isHidden ? "🔧 API 接口配置 (展开/折叠) ▲" : "🔧 API 接口配置 (展开/折叠) ▾";
+  apiConfigToggle.textContent = isHidden ? "API 接口配置 (展开/折叠) ▲" : "API 接口配置 (展开/折叠) ▼";
 });
 
-// 绑定测试 API 连通性按钮
+// 缁戝畾娴嬭瘯 API 杩為€氭€ф寜閽?
 testConnectionBtn.addEventListener("click", async () => {
   const endpoint = apiEndpointInput.value.trim();
   const key = apiKeyInput.value.trim();
@@ -464,7 +1087,7 @@ testConnectionBtn.addEventListener("click", async () => {
   testConnectionBtn.innerHTML = `<span>⏳ 正在测试连通性...</span>`;
   testConnectionBtn.style.background = "rgba(255,255,255,0.08)";
 
-  // 12 秒超时限制
+  // 12 绉掕秴鏃堕檺鍒?
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 12000);
 
@@ -489,7 +1112,7 @@ testConnectionBtn.addEventListener("click", async () => {
     if (response.ok) {
       testConnectionBtn.innerHTML = `<span>✓ 连通测试成功！</span>`;
       testConnectionBtn.style.background = "var(--success)";
-      alert("🎉 恭喜！API 连通测试成功！此中转端点和 Key 完全正确并支持跨域连接。");
+      alert("API 连通测试成功。");
     } else {
       let errText = "";
       try {
@@ -508,19 +1131,19 @@ testConnectionBtn.addEventListener("click", async () => {
     let friendlyMsg = err?.message || String(err);
     
     if (err?.name === "AbortError") {
-      friendlyMsg = "连接超时 (12秒无响应)，中转地址可能不可达或响应过慢！";
+      friendlyMsg = "连接超时，中转地址可能不可达或响应过慢。";
     } else if (errMsgStr.includes("Failed to fetch") || (err && err.name === "TypeError")) {
-      friendlyMsg = "Failed to fetch (大概率是中转域名缺少 CORS 跨域配置头被浏览器拦截，或者地址不通)！建议联系中转站长允许 Origin 跨域，或者更换端点。";
+      friendlyMsg = "Failed to fetch：可能是 CORS 限制、地址不可用，或中转服务未放行当前 Origin。";
     }
 
-    alert(`❌ 连通性测试失败！\n\n原因：${friendlyMsg}`);
+    alert("API connection test failed:\n\n" + friendlyMsg);
   } finally {
     setTimeout(() => {
       testConnectionBtn.disabled = false;
       testConnectionBtn.style.background = "";
       testConnectionBtn.innerHTML = `
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-activity"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-        <span>测试 API 连通性</span>
+        <span>娴嬭瘯 API 杩為€氭€?/span>
       `;
     }, 2500);
   }
@@ -577,7 +1200,7 @@ copyPromptBtn.addEventListener("click", () => {
       const span = copyPromptBtn.querySelector("span");
       if (span) {
         const origText = span.textContent;
-        span.textContent = "已成功复制! ✓";
+        span.textContent = "已复制";
         copyPromptBtn.style.background = "var(--success)";
         copyPromptBtn.style.borderColor = "var(--success)";
         setTimeout(() => {
@@ -600,9 +1223,9 @@ generateSpriteBtn.addEventListener("click", async () => {
   const prompt = promptTextarea.value.trim();
 
   if (!key) {
-    alert("请先展开并配置您的 API Key (密钥)！");
+    alert("请先配置 API Key。");
     apiConfigFields.style.display = "flex";
-    apiConfigToggle.textContent = "🔧 API 接口配置 (展开/折叠) ▲";
+    apiConfigToggle.textContent = "API 接口配置 (展开/折叠) ▲";
     apiKeyInput.focus();
     return;
   }
@@ -688,9 +1311,14 @@ generateSpriteBtn.addEventListener("click", async () => {
         // 1. 隐藏 loader (保持兼容性 DOM 操作)
         generationLoader.style.display = "none";
         
-        // 2. 自动载入 Canvas 并更新状态
-        rawImage = autoImg;
-        initWorkspace();
+        // Route non-standard generated sheets through the crop standardizer first.
+        const detectedSpec = detectGridSpecFromImage(autoImg);
+        if (isStandardSpriteSheet(autoImg, detectedSpec)) {
+          loadImageToWorkspace(autoImg, detectedSpec, true);
+        } else {
+          clearCurrentActionFields();
+          openStandardizerForImage(autoImg, currentSpec);
+        }
         
         // 3. 炫彩绿色成功反馈
         generateSpriteBtn.innerHTML = "<span>✓ 生成并已全自动填入工作台！</span>";
@@ -702,7 +1330,7 @@ generateSpriteBtn.addEventListener("click", async () => {
         }, 2000);
       };
       autoImg.onerror = () => {
-        reject(new Error("安全载入动作图失败，可能是由于跨域 (CORS) 限制或网络中断"));
+        reject(new Error("载入动作图失败，可能是 CORS 限制或网络中断。"));
       };
       autoImg.src = imgUrl;
     });
@@ -736,8 +1364,13 @@ loadToCanvasBtn.addEventListener("click", () => {
   const img = new Image();
   img.crossOrigin = "anonymous";
   img.onload = () => {
-    rawImage = img;
-    initWorkspace();
+    const detectedSpec = detectGridSpecFromImage(img);
+    if (isStandardSpriteSheet(img, detectedSpec)) {
+      loadImageToWorkspace(img, detectedSpec, true);
+    } else {
+      clearCurrentActionFields();
+      openStandardizerForImage(img, currentSpec);
+    }
     
     loadToCanvasBtn.innerHTML = "<span>✓ 载入成功！已自动重心对齐</span>";
     loadToCanvasBtn.style.background = "var(--success)";
@@ -808,7 +1441,7 @@ clearRefBtn.addEventListener("click", (e) => {
 
 function handleRefFile(file: File) {
   if (!file.type.startsWith("image/")) {
-    alert("请上传或粘贴有效的图片文件作为角色参考图！");
+    alert("请上传或粘贴有效的图片文件作为角色参考图。");
     return;
   }
 
@@ -874,7 +1507,7 @@ window.addEventListener("paste", (e) => {
 resetBtn.addEventListener("click", () => {
   rawImage = null;
   history.clear();
-  // 清空微调偏移
+  // 娓呯┖寰皟鍋忕Щ
   Object.keys(frameOffsets).forEach((key) => delete frameOffsets[Number(key)]);
 
   dropZone.style.display = "flex";
@@ -900,10 +1533,13 @@ function handleFile(file: File) {
   reader.onload = (e) => {
     const img = new Image();
     img.onload = () => {
-      setGridSpecSilently(detectGridSpecFromImage(img));
-      rawImage = img;
-      clearCurrentActionFields();
-      initWorkspace();
+      const detectedSpec = detectGridSpecFromImage(img);
+      if (isStandardSpriteSheet(img, detectedSpec)) {
+        loadImageToWorkspace(img, detectedSpec, true);
+      } else {
+        clearCurrentActionFields();
+        openStandardizerForImage(img, currentSpec);
+      }
     };
     img.src = e.target?.result as string;
   };
@@ -987,7 +1623,7 @@ function initWorkspace() {
   // 3. 自适应居中初始化各格子变型数据
   initTransforms();
 
-  // 4. 重绘
+  // 4. 閲嶇粯
   drawWorkspace();
 
   // 动态创建每一帧的缩放输入微控制浮层
@@ -1067,6 +1703,7 @@ function switchTool(tool: "chroma" | "eraser") {
     chromaControlsGroup.style.display = "flex";
     eraserControlsGroup.style.display = "none";
     colorPreviewContainer.style.display = "flex";
+    colorPreviewContainer.style.visibility = "visible";
   } else {
     isPickerActive = false;
     isEraserActive = true;
@@ -1077,7 +1714,8 @@ function switchTool(tool: "chroma" | "eraser") {
 
     chromaControlsGroup.style.display = "none";
     eraserControlsGroup.style.display = "flex";
-    colorPreviewContainer.style.display = "none";
+    colorPreviewContainer.style.display = "flex";
+    colorPreviewContainer.style.visibility = isSimpleStudio ? "hidden" : "visible";
   }
 }
 
@@ -1102,6 +1740,7 @@ colorPickerBtn.addEventListener("click", () => {
   chromaControlsGroup.style.display = "flex";
   eraserControlsGroup.style.display = "none";
   colorPreviewContainer.style.display = "flex";
+  colorPreviewContainer.style.visibility = "visible";
 });
 
 eraserToolBtn.addEventListener("click", () => {
@@ -1172,11 +1811,9 @@ spec81x8Btn.addEventListener("click", () => setGridSpec("8-1x8"));
 mainCanvas.addEventListener("click", (e) => {
   if (!isPickerActive || !rawImage) return;
 
-  const rect = mainCanvas.getBoundingClientRect();
-  const scaleX = mainCanvas.width / rect.width;
-  const scaleY = mainCanvas.height / rect.height;
-  const mx = (e.clientX - rect.left) * scaleX;
-  const my = (e.clientY - rect.top) * scaleY;
+  const pointer = getCanvasPointer(e);
+  if (!pointer) return;
+  const { mx, my } = pointer;
 
   const idx = getFrameIndexAt(mx, my);
   if (idx === null) return;
@@ -1338,24 +1975,25 @@ window.addEventListener("mousemove", (e) => {
     return;
   }
 
-  const rect = mainCanvas.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const y = e.clientY - rect.top;
-
-  if (x < 0 || x > rect.width || y < 0 || y > rect.height) {
+  const pointer = getCanvasPointer(e);
+  if (!pointer) {
+    brushPreview.style.display = "none";
+    return;
+  }
+  const { mx, my } = pointer;
+  const frameIdx = getFrameIndexAt(mx, my);
+  if (frameIdx === null) {
     brushPreview.style.display = "none";
     return;
   }
 
   const size = Number(eraserSizeSlider.value);
-  const displaySize = size * (rect.width / mainCanvas.width);
-  const containerRect = (mainCanvas.parentElement as HTMLElement).getBoundingClientRect();
 
   brushPreview.style.display = "block";
-  brushPreview.style.width = `${displaySize}px`;
-  brushPreview.style.height = `${displaySize}px`;
-  brushPreview.style.left = `${e.clientX - containerRect.left}px`;
-  brushPreview.style.top = `${e.clientY - containerRect.top}px`;
+  brushPreview.style.width = `${size}px`;
+  brushPreview.style.height = `${size}px`;
+  brushPreview.style.left = `${mx}px`;
+  brushPreview.style.top = `${my}px`;
 });
 
 eraserSizeSlider.addEventListener("input", () => {
@@ -1477,10 +2115,10 @@ function drawWorkspaceGrid() {
   ctx.clearRect(0, 0, gridCanvas.width, gridCanvas.height);
   const spec = getCurrentGridSpec();
   
-  // 1. 绘制内部网格半透明虚线
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
-  ctx.lineWidth = 1.5;
-  ctx.setLineDash([6, 4]); // 虚线效果
+  // PS-like cell dividers: visible enough to orient, but lighter than the selected frame.
+  ctx.strokeStyle = "rgba(14, 165, 233, 0.24)";
+  ctx.lineWidth = 1;
+  ctx.setLineDash([]);
   
   // 画垂直分割线（每 192px 一条）
   for (let x = 192; x < gridCanvas.width; x += 192) {
@@ -1498,90 +2136,63 @@ function drawWorkspaceGrid() {
     ctx.stroke();
   }
 
-  // 2. 绘制每一帧的 4 个物理外边框（浅青色科技实线）
-  ctx.setLineDash([]); // 恢复实线
-  ctx.lineWidth = 1;
+  ctx.setLineDash([]);
   
   for (let i = 0; i < spec.frameCount; i++) {
     const { gx, gy } = getFramePosition(i);
-    
-    ctx.strokeStyle = "rgba(125, 211, 252, 0.24)"; // 青色半透明实线
-    ctx.beginPath();
-    ctx.rect(gx + 1, gy + 1, 190, 206); // 内缩 1px，避免边界重叠过粗
-    ctx.stroke();
-  }
-
-
-
-  // 4. 🎨 绘制用户可拖拽的自定义参考线（亮黄色虚线，并带有手柄）
-  if (selectedFrameIdx >= 0 && selectedFrameIdx < spec.frameCount) {
-    const { gx, gy } = getFramePosition(selectedFrameIdx);
     ctx.save();
-    ctx.setLineDash([]);
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = "rgba(2, 6, 23, 0.9)";
-    ctx.strokeRect(gx + 2.5, gy + 2.5, 187, 203);
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.95)";
-    ctx.shadowColor = "rgba(56, 189, 248, 0.35)";
-    ctx.shadowBlur = 8;
-    ctx.strokeRect(gx + 3, gy + 3, 186, 202);
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "#e0f2fe";
-    ctx.strokeStyle = "rgba(2, 6, 23, 0.65)";
-    const points = [
-      [gx + 3, gy + 3],
-      [gx + 189, gy + 3],
-      [gx + 3, gy + 205],
-      [gx + 189, gy + 205],
-    ];
-    for (const [x, y] of points) {
-      ctx.beginPath();
-      ctx.roundRect(x - 3, y - 3, 6, 6, 2);
-      ctx.fill();
-      ctx.stroke();
+    ctx.fillStyle = i === selectedFrameIdx ? "rgba(59, 130, 246, 0.08)" : "rgba(255, 255, 255, 0.08)";
+    ctx.fillRect(gx + 1, gy + 1, 190, 206);
+    ctx.lineWidth = i === selectedFrameIdx ? 2.5 : 1.5;
+    ctx.strokeStyle = i === selectedFrameIdx ? "rgba(37, 99, 235, 0.95)" : "rgba(14, 165, 233, 0.52)";
+    ctx.beginPath();
+    ctx.rect(gx + 1.5, gy + 1.5, 189, 205);
+    ctx.stroke();
+    if (i === selectedFrameIdx) {
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+      ctx.strokeRect(gx + 5.5, gy + 5.5, 181, 197);
     }
     ctx.restore();
   }
 
-  ctx.setLineDash([5, 3]);
-  ctx.strokeStyle = "rgba(234, 179, 8, 0.85)"; // 亮黄色
-  ctx.lineWidth = 1.5;
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "rgba(0, 178, 255, 0.95)";
+  ctx.lineWidth = 1;
+  ctx.shadowColor = "rgba(255, 255, 255, 0.72)";
+  ctx.shadowBlur = 1;
 
   for (let i = 0; i < spec.frameCount; i++) {
     const { gx, gy } = getFramePosition(i);
 
-    // 绘制每个格子里的自定义 Y 轴垂直参考线
     ctx.beginPath();
-    ctx.moveTo(gx + userGuideX, gy);
-    ctx.lineTo(gx + userGuideX, gy + 208);
+    ctx.moveTo(gx + userGuideX + 0.5, gy);
+    ctx.lineTo(gx + userGuideX + 0.5, gy + 208);
     ctx.stroke();
 
-    // 绘制每个格子里的自定义 X 轴水平参考线
     ctx.beginPath();
-    ctx.moveTo(gx, gy + userGuideY);
-    ctx.lineTo(gx + 192, gy + userGuideY);
+    ctx.moveTo(gx, gy + userGuideY + 0.5);
+    ctx.lineTo(gx + 192, gy + userGuideY + 0.5);
     ctx.stroke();
 
-    // 绘制手柄
-    ctx.fillStyle = "rgba(234, 179, 8, 0.9)";
-    
-    // 顶边缘垂直参考线手柄（倒三角）
-    ctx.beginPath();
-    ctx.moveTo(gx + userGuideX - 6, gy);
-    ctx.lineTo(gx + userGuideX + 6, gy);
-    ctx.lineTo(gx + userGuideX, gy + 8);
-    ctx.closePath();
-    ctx.fill();
+    ctx.fillStyle = "rgba(0, 178, 255, 0.92)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.86)";
+    ctx.lineWidth = 1;
 
-    // 左边缘水平参考线手柄（右三角）
     ctx.beginPath();
-    ctx.moveTo(gx, gy + userGuideY - 6);
-    ctx.lineTo(gx, gy + userGuideY + 6);
-    ctx.lineTo(gx + 8, gy + userGuideY);
+    ctx.roundRect(gx + userGuideX - 5, gy - 7, 10, 7, 2);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.roundRect(gx - 7, gy + userGuideY - 5, 7, 10, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
   }
+
+  ctx.shadowBlur = 0;
 }
 
 // ── 9.2 每一帧缩放微控制浮层及一键同步逻辑 ──
@@ -1751,11 +2362,9 @@ mainCanvas.addEventListener("mousedown", (e) => {
     return;
   }
 
-  const rect = mainCanvas.getBoundingClientRect();
-  const scaleX = mainCanvas.width / rect.width;
-  const scaleY = mainCanvas.height / rect.height;
-  const mx = (e.clientX - rect.left) * scaleX;
-  const my = (e.clientY - rect.top) * scaleY;
+  const pointer = getCanvasPointer(e);
+  if (!pointer) return;
+  const { mx, my } = pointer;
 
   const idx = getFrameIndexAt(mx, my);
   if (idx === null) return;
@@ -1813,6 +2422,7 @@ mainCanvas.addEventListener("mousedown", (e) => {
 
     lastEraserX = rx_local;
     lastEraserY = ry_local;
+    hasLastEraserPoint = true;
     
     erasePoint(idx, rx_local, ry_local);
     processChromaKey(false);
@@ -1830,11 +2440,9 @@ mainCanvas.addEventListener("mousedown", (e) => {
 mainCanvas.addEventListener("mousemove", (e) => {
   if (!rawImage) return;
 
-  const rect = mainCanvas.getBoundingClientRect();
-  const scaleX = mainCanvas.width / rect.width;
-  const scaleY = mainCanvas.height / rect.height;
-  const mx = (e.clientX - rect.left) * scaleX;
-  const my = (e.clientY - rect.top) * scaleY;
+  const pointer = getCanvasPointer(e);
+  if (!pointer) return;
+  const { mx, my, scaleX, scaleY } = pointer;
 
   // 1. 优先处理正在拖拽自定义辅助线状态，极速响应
   if (isDraggingGuideX) {
@@ -1880,8 +2488,11 @@ mainCanvas.addEventListener("mousemove", (e) => {
   if (activeFrameIdx < 0) return;
 
   if (isEraserActive && isDrawingEraser) {
-    // 橡皮擦擦除
     const idx = activeFrameIdx;
+    if (getFrameIndexAt(mx, my) !== idx) {
+      hasLastEraserPoint = false;
+      return;
+    }
     const { gx, gy } = getFramePosition(idx);
     const centerX = gx + 96;
     const centerY = gy + 104;
@@ -1898,7 +2509,12 @@ mainCanvas.addEventListener("mousemove", (e) => {
     const rx = (mx - centerX - t.x) / t.scale + singleW / 2;
     const ry = (my - centerY - t.y) / t.scale + singleH / 2;
 
-    eraseTrack(idx, lastEraserX, lastEraserY, rx, ry);
+    if (hasLastEraserPoint) {
+      eraseTrack(idx, lastEraserX, lastEraserY, rx, ry);
+    } else {
+      erasePoint(idx, rx, ry);
+      hasLastEraserPoint = true;
+    }
     lastEraserX = rx;
     lastEraserY = ry;
     processChromaKey(false);
@@ -1908,12 +2524,9 @@ mainCanvas.addEventListener("mousemove", (e) => {
     const dy = e.clientY - dragStartY;
     
     // 折算物理像素与缩放比
-    const scaleCanvasX = mainCanvas.width / rect.width;
-    const scaleCanvasY = mainCanvas.height / rect.height;
-    
     const t = transforms[activeFrameIdx];
-    t.x = startTransformX + dx * scaleCanvasX;
-    t.y = startTransformY + dy * scaleCanvasY;
+    t.x = startTransformX + dx * scaleX;
+    t.y = startTransformY + dy * scaleY;
     
     processChromaKey(false);
   }
@@ -1934,6 +2547,7 @@ window.addEventListener("mouseup", () => {
 
   if (isDrawingEraser) {
     isDrawingEraser = false;
+    hasLastEraserPoint = false;
     const idx = activeFrameIdx;
     activeFrameIdx = -1;
     if (idx >= 0 && idx < eraserMaskCanvases.length) {
@@ -1966,11 +2580,9 @@ mainCanvas.addEventListener("wheel", (e) => {
 
   e.preventDefault();
 
-  const rect = mainCanvas.getBoundingClientRect();
-  const scaleX = mainCanvas.width / rect.width;
-  const scaleY = mainCanvas.height / rect.height;
-  const mx = (e.clientX - rect.left) * scaleX;
-  const my = (e.clientY - rect.top) * scaleY;
+  const pointer = getCanvasPointer(e);
+  if (!pointer) return;
+  const { mx, my } = pointer;
 
   const idx = getFrameIndexAt(mx, my);
   if (idx === null) return;
@@ -1983,7 +2595,7 @@ mainCanvas.addEventListener("wheel", (e) => {
   
   t.scale = newScale;
   
-  // 重新渲染合成
+  // 閲嶆柊娓叉煋鍚堟垚
   processChromaKey(false);
 }, { passive: false });
 
@@ -2155,7 +2767,7 @@ function actionLabel(actionType: ActionType): string {
 function actionTypeFromFilePart(value: string): ActionType | null {
   const normalized = value.trim().toLowerCase();
   if (normalized === "focus" || normalized === "专注" || normalized === "专注模式") return "focus";
-  if (normalized === "music" || normalized === "律动" || normalized === "音乐律动") return "music";
+  if (normalized === "music" || normalized === "寰嬪姩" || normalized === "闊充箰寰嬪姩") return "music";
   if (normalized === "merit" || normalized === "功德" || normalized === "功德模式") return "merit";
   return null;
 }
@@ -2184,7 +2796,7 @@ function loadImageFileForPublish(file: File): Promise<HTMLImageElement> {
     };
     image.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error(`无法读取图片：${file.name}`));
+      reject(new Error("无法读取图片：" + file.name));
     };
     image.src = url;
   });
@@ -2524,7 +3136,7 @@ function processActionImageAutomatically(image: HTMLImageElement, actionType: Ac
     const score = scoreCandidateSpec(image, specKey, frames);
     const validCount = frames.filter((frame) => frame.bbox).length;
     const canvas = buildProcessedActionCanvas(frames, specKey);
-    const warning = validCount < GRID_SPECS[specKey].frameCount ? `仅识别到 ${validCount}/${GRID_SPECS[specKey].frameCount} 个有效帧` : "";
+    const warning = validCount < GRID_SPECS[specKey].frameCount ? "仅识别到 " + validCount + "/" + GRID_SPECS[specKey].frameCount + " 个有效帧" : "";
     const candidate = {
       canvas,
       framesCount: GRID_SPECS[specKey].frameCount,
@@ -2657,7 +3269,7 @@ async function loadPublishItemToWorkspace(item: PublishItem): Promise<void> {
     publishTitleInput.value = item.title;
     publishAuthorInput.value = item.author;
     publishDescriptionInput.value = item.promptUsed;
-    setPublishStatus(`正在编辑：${item.title || item.fileName}`);
+    setPublishStatus("正在编辑：" + (item.title || item.fileName));
   } finally {
     suppressPublishSync = false;
   }
@@ -2716,7 +3328,7 @@ function renderPublishItems(): void {
       if (target.closest("input, select, button")) return;
       void loadPublishItemToWorkspace(item).catch((err) => {
         console.error(err);
-        setPublishStatus(`载入队列动作失败：${err instanceof Error ? err.message : String(err)}`, true);
+        setPublishStatus("载入队列动作失败：" + (err instanceof Error ? err.message : String(err)), true);
       });
     });
     row.addEventListener("keydown", (event) => {
@@ -2724,7 +3336,7 @@ function renderPublishItems(): void {
       event.preventDefault();
       void loadPublishItemToWorkspace(item).catch((err) => {
         console.error(err);
-        setPublishStatus(`载入队列动作失败：${err instanceof Error ? err.message : String(err)}`, true);
+        setPublishStatus("载入队列动作失败：" + (err instanceof Error ? err.message : String(err)), true);
       });
     });
 
@@ -2740,7 +3352,7 @@ function renderPublishItems(): void {
       const nextError = validatePublishItem(item);
       row.classList.toggle("invalid", Boolean(nextError));
       const status = row.querySelector<HTMLDivElement>(".publish-item-status");
-      if (status) status.textContent = nextError || `${item.fileName} · ${item.framesCount} 帧 · ${item.specKey}`;
+      if (status) status.textContent = nextError || (item.fileName + " · " + item.framesCount + " 帧 · " + item.specKey);
       updatePublishButtons();
     };
 
@@ -2792,7 +3404,7 @@ function renderPublishItems(): void {
 
     const status = document.createElement("div");
     status.className = "publish-item-status";
-    status.textContent = error || `${item.fileName} · ${item.framesCount} 帧 · ${item.specKey}`;
+    status.textContent = error || (item.fileName + " · " + item.framesCount + " 帧 · " + item.specKey);
 
     meta.append(petInput, actionSelect, titleInput, status);
 
@@ -2935,11 +3547,11 @@ async function addCurrentWorkspaceToPublishQueue(): Promise<void> {
 async function addBatchFilesToPublishQueue(files: File[]): Promise<void> {
   if (files.length === 0) return;
   batchImportActionsBtn.disabled = true;
-  setPublishStatus(`正在自动处理 ${files.length} 张动作图...`);
+  setPublishStatus("正在自动处理 " + files.length + " 张动作图...");
   try {
     for (const file of files) {
       const parsed = parsePublishFileName(file.name);
-      setPublishStatus(`正在处理 ${file.name}...`);
+      setPublishStatus("正在处理 " + file.name + "...");
       try {
         const image = await loadImageFileForPublish(file);
         const processed = processActionImageAutomatically(image, parsed.actionType);
@@ -2980,7 +3592,7 @@ async function addBatchFilesToPublishQueue(files: File[]): Promise<void> {
       }
       renderPublishItems();
     }
-    setPublishStatus(`已处理 ${files.length} 张动作图，请确认队列后发布。`);
+    setPublishStatus("已处理 " + files.length + " 张动作图，请确认队列后发布。");
   } finally {
     batchImportActionsBtn.disabled = false;
     batchActionFilesInput.value = "";
@@ -2991,22 +3603,22 @@ async function publishQueuedActions(items = publishItems, publishToWorkshop = fa
   await syncActivePublishItemFromWorkspace();
   const invalid = items.filter((item) => !!validatePublishItem(item));
   if (invalid.length > 0) {
-    const proceed = window.confirm(`有 ${invalid.length} 条动作信息不完整，将跳过它们并只处理有效动作。是否继续？`);
+    const proceed = window.confirm("There are " + invalid.length + " incomplete action items. Skip them and continue?");
     if (!proceed) return;
   }
   const validItems = items.filter((item) => !validatePublishItem(item));
   if (validItems.length === 0) {
-    alert("没有可导入的有效动作。");
+    alert("No valid actions to import.");
     return;
   }
 
   publishActionsBtn.disabled = true;
   syncToLingoPetBtn.disabled = true;
   const activeButton = publishToWorkshop ? syncToLingoPetBtn : publishActionsBtn;
-  activeButton.querySelector("span")!.textContent = publishToWorkshop ? "导入并发布中..." : "正在导入...";
-  setPublishStatus(publishToWorkshop
-    ? `正在发布 ${validItems.length} 个动作并导入到 LingoPet...`
-    : `正在导入 ${validItems.length} 个动作到 LingoPet...`);
+  activeButton.querySelector("span")!.textContent = publishToWorkshop ? "Publishing..." : "Importing...";
+    setPublishStatus(publishToWorkshop
+      ? "Publishing " + validItems.length + " actions and importing to LingoPet..."
+      : "Importing " + validItems.length + " actions to LingoPet...");
 
   try {
     const response = await fetch(WORKSHOP_SHARE_API, {
@@ -3029,26 +3641,26 @@ async function publishQueuedActions(items = publishItems, publishToWorkshop = fa
     });
     const result = await response.json() as ShareResponse;
     if (!response.ok || !result.success) {
-      throw new Error(result.error || `HTTP ${response.status}`);
+      throw new Error(result.error || ("HTTP " + response.status));
     }
     if (publishToWorkshop) {
       for (const item of validItems) item.status = "published";
     }
     renderPublishItems();
     setPublishStatus(publishToWorkshop
-      ? `已发布 ${validItems.length} 个动作，正在导入到 LingoPet...`
-      : `正在打开 LingoPet 导入 ${validItems.length} 个动作...`);
+      ? "Published " + validItems.length + " actions. Opening LingoPet..."
+      : "Opening LingoPet to import " + validItems.length + " actions...");
     if (result.openAppUrl) {
       window.location.href = result.openAppUrl;
     } else {
-      throw new Error("没有收到 LingoPet 导入链接");
+      throw new Error("Missing LingoPet import link.");
     }
   } catch (err) {
-    console.error(publishToWorkshop ? "导入并发布失败" : "导入到 LingoPet 失败", err);
-    setPublishStatus(`${publishToWorkshop ? "导入并发布" : "导入到 LingoPet"}失败：${err instanceof Error ? err.message : String(err)}`, true);
+    console.error(publishToWorkshop ? "Publish and import failed" : "Import to LingoPet failed", err);
+    setPublishStatus((publishToWorkshop ? "Publish and import" : "Import to LingoPet") + " failed: " + (err instanceof Error ? err.message : String(err)), true);
   } finally {
-    publishActionsBtn.querySelector("span")!.textContent = "导入到 LingoPet";
-    syncToLingoPetBtn.querySelector("span")!.textContent = "导入并发布";
+    publishActionsBtn.querySelector("span")!.textContent = "Import to LingoPet";
+    syncToLingoPetBtn.querySelector("span")!.textContent = "Import and publish";
     updatePublishButtons();
   }
 }
@@ -3070,7 +3682,7 @@ publishActionTypeSelect.addEventListener("change", () => {
 addCurrentActionBtn.addEventListener("click", () => {
   void addCurrentWorkspaceToPublishQueue().catch((err) => {
     console.error(err);
-    setPublishStatus(`添加到发布列表失败：${err instanceof Error ? err.message : String(err)}`, true);
+    setPublishStatus("Failed to add to publish queue: " + (err instanceof Error ? err.message : String(err)), true);
   });
 });
 
@@ -3082,7 +3694,7 @@ batchActionFilesInput.addEventListener("change", () => {
   const files = Array.from(batchActionFilesInput.files || []);
   void addBatchFilesToPublishQueue(files).catch((err) => {
     console.error(err);
-    setPublishStatus(`批量导入失败：${err instanceof Error ? err.message : String(err)}`, true);
+    setPublishStatus("Batch import failed: " + (err instanceof Error ? err.message : String(err)), true);
   });
 });
 
@@ -3104,7 +3716,7 @@ copySheetBtn.addEventListener("click", () => {
 
   outCanvas.toBlob(async (blob) => {
     if (!blob) {
-      alert("复制动作图失败");
+      alert("复制动作图失败。");
       return;
     }
     try {
@@ -3137,7 +3749,7 @@ exportSheetBtn.addEventListener("click", () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `vibepet_1x${getFrameCount()}_sheet.png`;
+    a.download = "vibepet_1x" + getFrameCount() + "_sheet.png";
     a.click();
     URL.revokeObjectURL(url);
   }, "image/png");
@@ -3149,41 +3761,31 @@ exportZipBtn.addEventListener("click", async () => {
 
   const originalHtml = exportZipBtn.innerHTML;
   exportZipBtn.disabled = true;
-  exportZipBtn.innerHTML = `
-    <div class="export-btn-text">
-      <strong>正在打包 ZIP...</strong>
-      <span>逐帧 PNG 生成中</span>
-    </div>
-  `;
+  exportZipBtn.innerHTML = '<div class="export-btn-text"><strong>Packing ZIP...</strong><span>Generating frame PNGs</span></div>';
 
   try {
     const zip = new JSZip();
     for (let i = 0; i < frameCanvases.length; i++) {
       const blob = await canvasToPngBlob(frameCanvases[i]);
-      zip.file(`frame-${String(i + 1).padStart(2, "0")}.png`, blob);
+      zip.file("frame-" + String(i + 1).padStart(2, "0") + ".png", blob);
     }
 
     const zipBlob = await zip.generateAsync({ type: "blob" });
     const url = URL.createObjectURL(zipBlob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `vibepet_${getFrameCount()}_frames.zip`;
+    a.download = "vibepet_" + getFrameCount() + "_frames.zip";
     a.click();
     URL.revokeObjectURL(url);
 
-    exportZipBtn.innerHTML = `
-      <div class="export-btn-text">
-        <strong>ZIP 已导出</strong>
-        <span>包含 ${frameCanvases.length} 张单帧 PNG</span>
-      </div>
-    `;
+    exportZipBtn.innerHTML = '<div class="export-btn-text"><strong>ZIP exported</strong><span>' + frameCanvases.length + ' frame PNGs</span></div>';
     setTimeout(() => {
       exportZipBtn.innerHTML = originalHtml;
       exportZipBtn.disabled = false;
     }, 1600);
   } catch (err) {
-    console.error("逐帧 ZIP 导出失败", err);
-    alert(`逐帧 ZIP 导出失败：${err instanceof Error ? err.message : String(err)}`);
+    console.error("Frame ZIP export failed", err);
+    alert("Frame ZIP export failed: " + (err instanceof Error ? err.message : String(err)));
     exportZipBtn.innerHTML = originalHtml;
     exportZipBtn.disabled = false;
   }
@@ -3215,7 +3817,7 @@ function resizeWorkspace() {
   const finalScale = k * canvasZoomFactor;
 
   // 始终以中心为原点，无缝应用位移平移与最终缩放
-  container.style.transform = `translate(${canvasPanX}px, ${canvasPanY}px) scale(${finalScale})`;
+  container.style.transform = "translate(" + canvasPanX + "px, " + canvasPanY + "px) scale(" + finalScale + ")";
   container.style.transformOrigin = "center center";
 }
 

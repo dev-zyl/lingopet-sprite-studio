@@ -9,18 +9,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
   </head>
-  <body>
+  <body class="simple-studio">
     <div id="app">
-      <!-- 头部高科技 Header -->
       <header class="app-header">
         <div class="logo-area">
           <span class="logo-icon"></span>
           <h1>LingoPet Sprite Studio <span class="badge">v1.0.0</span></h1>
         </div>
-        <p class="subtitle">桌面宠物精灵图纯前端抠图、智能重心对齐、橡皮擦与切片工坊</p>
+        <p class="subtitle">导入、切分、抠图、微调与导出动作精灵图</p>
       </header>
 
-      <!-- 主三栏玻璃拟态网格 -->
       <main class="app-container">
         
         <!-- 左侧面板：AI 大模型动作发生器 -->
@@ -153,8 +151,8 @@
         <!-- 中间工作区：核心图像处理器 -->
         <section class="panel glass-panel center-panel">
           <div class="panel-header">
-            <span class="panel-icon">🎨</span>
-            <h2>Canvas 图像处理工作台</h2>
+            <span class="panel-icon" aria-hidden="true">▣</span>
+            <h2>动作帧工作区</h2>
           </div>
           
           <!-- 未上传状态：拖拽框与粘贴监听提示 -->
@@ -163,10 +161,10 @@
               <div class="upload-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-upload-cloud"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m8 16 4-4 4 4"/></svg>
               </div>
-              <h3>拖拽精灵大图至此 或 直接按 Ctrl + V 粘贴</h3>
-              <p>支持 JPG, PNG, WEBP 格式图片，自动识别 n*n 网格</p>
+              <h3>拖入动作图，或直接粘贴图片</h3>
+              <p>支持 JPG, PNG, WEBP，自动识别 1x4、2x2、1x8、2x4 规格</p>
               <span class="divider">或</span>
-              <button class="upload-btn">浏览本地文件</button>
+              <button class="upload-btn">选择图片</button>
               <input type="file" id="file-input" accept="image/*" style="display: none;" />
             </div>
           </div>
@@ -316,7 +314,7 @@
         <!-- 右侧面板：实时回放与 1*n 导出 -->
         <section class="panel glass-panel right-panel">
           <div class="panel-header">
-            <span class="panel-icon">✨</span>
+            <span class="panel-icon" aria-hidden="true">▶</span>
             <h2>实时预览</h2>
           </div>
           <div class="panel-body">
@@ -324,7 +322,7 @@
             <!-- 实时预览区 -->
             <div class="preview-box">
               <div class="preview-header">
-                <span>🎬 动作动画实时预览</span>
+                <span>动作预览</span>
                 <span class="live-badge">8 FPS</span>
               </div>
               <div class="preview-viewport-wrapper">
@@ -359,8 +357,8 @@
 
             <!-- 极简导出决策区 -->
             <div class="export-card">
-              <h3><span class="card-icon">💾</span>一键复制与导出</h3>
-              <p class="export-desc">智能包围盒重心对齐自动运行中。一键复制或导出为桌宠专用的 1*n 单行平铺大图！</p>
+              <h3><span class="card-icon">↓</span>复制与导出</h3>
+              <p class="export-desc">导出为桌宠可用的 1*n 单行平铺图，或逐帧打包。</p>
               
               <div class="export-actions">
                 <!-- 一键复制大图 -->

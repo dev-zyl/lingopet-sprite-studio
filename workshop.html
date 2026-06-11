@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LingoPet Sprite Studio 灵动宠物精灵</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  </head>
+  <body class="workshop-studio">
+    <div id="app">
+      <!-- 头部高科技 Header -->
+      <header class="app-header">
+        <div class="logo-area">
+          <span class="logo-icon"></span>
+          <h1>LingoPet Sprite Studio <span class="badge">v1.0.0</span></h1>
+        </div>
+        <p class="subtitle">桌面宠物精灵图纯前端抠图、智能重心对齐、橡皮擦与切片工坊</p>
+      </header>
+
+      <!-- 主三栏玻璃拟态网格 -->
+      <main class="app-container">
+        
+        <!-- 左侧面板：AI 大模型动作发生器 -->
+        <section class="panel glass-panel left-panel" style="display: none !important;">
+          <div class="panel-header">
+            <span class="panel-icon">🔮</span>
+            <h2>AI 大模型动作发生器</h2>
+          </div>
+          <div class="panel-body">
+            <!-- API 接口参数折叠卡片 -->
+            <div class="api-config-card">
+              <h3 id="api-config-toggle">🔧 API 接口配置 (展开/折叠) ▾</h3>
+              <div id="api-config-fields" class="api-config-fields" style="display: none;">
+                <div class="field-group">
+                  <label for="api-endpoint-input">API Endpoint</label>
+                  <input type="text" id="api-endpoint-input" placeholder="https://api.openai.com/v1" />
+                </div>
+                <div class="field-group">
+                  <label for="api-key-input">API Key (密钥)</label>
+                  <input type="password" id="api-key-input" placeholder="输入您的 API 密钥..." />
+                </div>
+                <div class="field-group">
+                  <label for="api-model-input">Model Name (模型)</label>
+                  <input type="text" id="api-model-input" placeholder="gpt-image-2" />
+                </div>
+                <button id="test-connection-btn" class="action-btn" type="button" style="margin-top: 6px; justify-content: center; width: 100%;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-activity"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                  <span>测试 API 连通性</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>1. 桌宠预设动作模式</label>
+              <div class="mode-select-grid">
+                <button class="mode-btn active" data-mode="focus">
+                  <span class="btn-emoji">📖</span>
+                  <div class="btn-text">
+                    <strong>专注模式</strong>
+                    <span>看书/写字/思考</span>
+                  </div>
+                </button>
+                <button class="mode-btn" data-mode="merit">
+                  <span class="btn-emoji">🐟</span>
+                  <div class="btn-text">
+                    <strong>功德模式</strong>
+                    <span>打打坐/敲木鱼/加特效</span>
+                  </div>
+                </button>
+                <button class="mode-btn" data-mode="music">
+                  <span class="btn-emoji">🎧</span>
+                  <div class="btn-text">
+                    <strong>律动模式</strong>
+                    <span>戴耳机/打碟摇摆</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>2. 美术艺术风格</label>
+              <div class="style-select-row">
+                <button class="style-btn active" data-style="pixel">像素画风</button>
+                <button class="style-btn" data-style="chibi">Q版二次元</button>
+                <button class="style-btn" data-style="toy">3D潮玩风</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>3. 角色参考图 (锁定人物一致性)</label>
+              <div id="ref-image-zone" class="ref-image-zone">
+                <!-- 未上传状态 -->
+                <div class="ref-placeholder" id="ref-placeholder">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-image"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                  <span>拖拽、粘贴或点击上传原画</span>
+                </div>
+                <!-- 已上传状态 -->
+                <div class="ref-preview-wrapper" id="ref-preview-wrapper" style="display: none;">
+                  <img id="ref-image-img" src="" alt="参考角色" />
+                  <button id="clear-ref-btn" class="clear-ref-btn" title="清除参考图" type="button">×</button>
+                </div>
+                <input type="file" id="ref-image-input" accept="image/*" style="display: none;" />
+              </div>
+            </div>
+
+            <!-- 隐藏的废弃节点，确保 main.ts 向后兼容 -->
+            <div style="display: none;">
+              <textarea id="custom-desc-input"></textarea>
+            </div>
+
+            <div class="prompt-box">
+              <div class="prompt-box-header">
+                <span>融合后的 AI 提示词</span>
+                <button id="copy-prompt-btn" class="action-btn mini-btn">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                  <span>复制 Prompt</span>
+                </button>
+              </div>
+              <textarea id="prompt-textarea" readonly></textarea>
+            </div>
+
+            <button id="generate-sprite-btn" class="generate-sprite-btn">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="m5 3 1 2.5L8.5 6 6 7 5 9.5 4 7 1.5 6 4 5.5z"/><path d="m19 17 1 2.5 2.5.5-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/></svg>
+              <span>✨ AI 魔法生成动作图</span>
+            </button>
+
+            <!-- 生成结果卡片 (隐藏，由 JS 自动载入) -->
+            <div style="display: none !important;">
+              <div id="generation-result-card" class="generation-result-card" style="display: none;">
+                <div class="result-header">
+                  <span>🖼️ 生成结果预览</span>
+                </div>
+                <div class="result-body">
+                  <div id="generation-loader" class="generation-loader" style="display: none;">
+                    <div class="spinner"></div>
+                    <span>大模型画图中，请稍候...</span>
+                  </div>
+                  <div id="generation-error-text" style="color: #ef4444; font-size: 11px; text-align: center; display: none; line-height: 1.5; padding: 10px; background: rgba(239, 68, 68, 0.05); border: 1px dashed rgba(239, 68, 68, 0.2); border-radius: 6px; width: 100%;"></div>
+                  <img id="generation-img" src="" alt="生成结果" style="display: none;" />
+                  <button id="load-to-canvas-btn" class="load-to-canvas-btn" style="display: none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>📥 载入当前工作台</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 中间工作区：核心图像处理器 -->
+        <section class="panel glass-panel center-panel">
+          <div class="panel-header">
+            <span class="panel-icon">🎨</span>
+            <h2>Canvas 图像处理工作台</h2>
+          </div>
+          
+          <!-- 未上传状态：拖拽框与粘贴监听提示 -->
+          <div id="drop-zone" class="drop-zone">
+            <div class="drop-content">
+              <div class="upload-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-upload-cloud"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m8 16 4-4 4 4"/></svg>
+              </div>
+              <h3>拖拽精灵大图至此 或 直接按 Ctrl + V 粘贴</h3>
+              <p>支持 JPG, PNG, WEBP 格式图片，自动识别 n*n 网格</p>
+              <span class="divider">或</span>
+              <button class="upload-btn">浏览本地文件</button>
+              <input type="file" id="file-input" accept="image/*" style="display: none;" />
+            </div>
+          </div>
+
+          <!-- 已上传状态：核心 Canvas 交互区 -->
+          <div id="workspace" class="workspace" style="display: none;">
+            
+            <!-- 工作台控制顶栏：重选、撤销与重做 -->
+            <div class="workspace-top-bar">
+              <button id="reset-btn" class="action-btn danger-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-ccw"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>重新上传图片</span>
+              </button>
+
+              <div class="history-controls">
+                <button id="undo-btn" class="action-btn" title="撤销上一步操作 (Ctrl+Z)" disabled>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-undo-2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+                  <span>撤销</span>
+                </button>
+                <button id="redo-btn" class="action-btn" title="重做操作 (Ctrl+Y)" disabled>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-redo-2"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+                  <span>重做</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 画布区域 -->
+            <div class="canvas-wrapper">
+              <div id="canvas-container" class="canvas-container">
+                <canvas id="main-canvas"></canvas>
+                <!-- 用于画网格 Overlay 的 Canvas，覆盖在上面层 -->
+                <canvas id="grid-canvas"></canvas>
+                <!-- 动态挂载各帧微型缩放控制的容器 -->
+                <div id="frame-controls-wrapper" class="frame-controls-wrapper"></div>
+                <!-- 用于橡皮擦笔刷环预览的 Overlay -->
+                <div id="brush-preview" class="brush-preview"></div>
+              </div>
+            </div>
+
+            <!-- 控制底栏：参数微调 -->
+            <div class="workspace-controls">
+              
+              <!-- 切图动作网格规格区 -->
+              <div class="control-card">
+                <h3><span class="card-icon">📐</span>切图动作网格规格 (Grid Specification)</h3>
+                <div class="spec-select-row" style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
+                  <button id="spec-4-btn" class="spec-btn active" type="button" style="flex: 1 1 180px; padding: 10px; border-radius: 8px; background: rgba(6, 182, 212, 0.2); border: 1px solid var(--accent); color: white; cursor: pointer; font-weight: 600;">
+                    4 帧 (1*4 平铺)
+                  </button>
+                  <button id="spec-4-2x2-btn" class="spec-btn" type="button" style="flex: 1 1 180px; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted); cursor: pointer; font-weight: 500;">
+                    4 帧 (2*2 规格)
+                  </button>
+                  <button id="spec-8-btn" class="spec-btn" type="button" style="flex: 1 1 180px; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted); cursor: pointer; font-weight: 500;">
+                    8 帧 (2*4 规格)
+                  </button>
+                  <button id="spec-8-1x8-btn" class="spec-btn" type="button" style="flex: 1 1 180px; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted); cursor: pointer; font-weight: 500;">
+                    8 帧 (1*8 规格)
+                  </button>
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted); line-height: 1.5; background: rgba(6, 182, 212, 0.05); border: 1px dashed rgba(6, 182, 212, 0.2); border-radius: 6px; padding: 8px;">
+                  📌 <strong>对齐微调指南</strong>：网格完全固定，单帧大小为 <strong>192 x 208 px</strong>。鼠标左键直接<strong>在格子里拖动图片</strong>，转动<strong>鼠标滚轮缩放大小</strong>，可完美手动定位出对齐画面！
+                </div>
+
+                <!-- 隐藏的废弃节点，确保 main.ts 兼容性且不报错 -->
+                <div style="display: none !important;">
+                  <input type="number" id="cols-input" value="8" />
+                  <input type="number" id="rows-input" value="9" />
+                  <span id="grid-cell-size-text">单帧: 192 x 208 px</span>
+                  <h4 id="advanced-grid-toggle">高级网格微调 ▼</h4>
+                  <div id="advanced-grid-controls">
+                    <input type="number" id="offset-x" value="0" />
+                    <input type="number" id="offset-y" value="0" />
+                    <input type="number" id="gap-x" value="0" />
+                    <input type="number" id="gap-y" value="0" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 抠图与橡皮擦工具区 -->
+              <div class="control-card">
+                <h3><span class="card-icon">🧪</span>背景扣除与橡皮擦 (Eraser & Chroma Key)</h3>
+                
+                <div class="tool-selection-row">
+                  <!-- 吸管吸色 -->
+                  <button id="color-picker-btn" class="picker-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pipette"><path d="m2 22 1-1c1.4-1.4 2.4-3.2 3-5.2L7 13l-1.4-1.4L4.2 13c-2 0.6-3.8 1.6-5.2 3L-2 17Z"/><path d="M11 9 5 15"/><path d="m14 6-2 2-4-4 2-2a2 2 0 0 1 2.8 0L14 3.2c0.8 0.7 0.8 2 0 2.8Z"/><path d="m16 8 4 4"/><path d="m19 11 3 3a1 1 0 0 1 0 1.4l-1 1a1 1 0 0 1-1.4 0l-3-3"/><path d="m22 2-3 3"/></svg>
+                    <span>智能去纯色 (吸管)</span>
+                  </button>
+
+                  <!-- 橡皮擦模式 -->
+                  <button id="eraser-tool-btn" class="picker-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eraser"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+                    <span>手动擦除 (橡皮擦)</span>
+                  </button>
+                </div>
+
+                <!-- 选色预览（仅在吸管模式下有意义） -->
+                <div class="selected-color-preview-row" id="color-preview-container">
+                  <span>当前吸色:</span>
+                  <div id="color-preview-block" class="color-block"></div>
+                  <span id="color-rgb-text">未选择</span>
+                </div>
+
+                <!-- 动态切换的工具参数 -->
+                <div id="chroma-controls-group" class="tool-sub-controls">
+                  <div class="slider-group">
+                    <div class="slider-header">
+                      <span>去色容差 (Tolerance)</span>
+                      <span id="tolerance-val">30</span>
+                    </div>
+                    <input type="range" id="tolerance-slider" min="0" max="255" value="30" />
+                  </div>
+                  <div class="slider-group">
+                    <div class="slider-header">
+                      <span>边缘羽化 (Feathering)</span>
+                      <span id="feather-val">10</span>
+                    </div>
+                    <input type="range" id="feather-slider" min="0" max="100" value="10" />
+                  </div>
+                </div>
+
+                <!-- 橡皮擦专属参数 -->
+                <div id="eraser-controls-group" class="tool-sub-controls" style="display: none;">
+                  <div class="slider-group">
+                    <div class="slider-header">
+                      <span>画笔粗细 (Size)</span>
+                      <span id="eraser-size-val">15 px</span>
+                    </div>
+                    <input type="range" id="eraser-size-slider" min="1" max="100" value="15" />
+                  </div>
+                  <div class="slider-group">
+                    <div class="slider-header">
+                      <span>画笔羽化 (Feather)</span>
+                      <span id="eraser-feather-val">0 %</span>
+                    </div>
+                    <input type="range" id="eraser-feather-slider" min="0" max="100" value="0" />
+                  </div>
+                </div>
+
+                <div id="inline-export-actions-slot" class="inline-export-actions-slot"></div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- 右侧面板：实时回放与 1*n 导出 -->
+        <section class="panel glass-panel right-panel">
+          <div class="panel-header">
+            <span class="panel-icon">✨</span>
+            <h2>实时预览</h2>
+          </div>
+          <div class="panel-body">
+            
+            <!-- 实时预览区 -->
+            <div class="preview-box">
+              <div class="preview-header">
+                <span>🎬 动作动画实时预览</span>
+                <span class="live-badge">8 FPS</span>
+              </div>
+              <div class="preview-viewport-wrapper">
+                <div class="preview-viewport">
+                  <!-- 动态播放的画布 -->
+                  <canvas id="preview-canvas"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- 隐藏的废弃节点，确保 main.ts 兼容性且不报错 -->
+            <div style="display: none;">
+              <select id="preview-row-select">
+                <option value="all">all</option>
+              </select>
+              <input type="range" id="fps-slider" min="1" max="30" value="8" />
+              <span id="fps-val">8</span>
+
+              <select id="tune-frame-select">
+                <option value="0">0</option>
+              </select>
+              <button id="tune-up"></button>
+              <button id="tune-down"></button>
+              <button id="tune-left"></button>
+              <button id="tune-right"></button>
+              <span id="tune-status-text">X: 0 px, Y: 0 px</span>
+              <button id="reset-tune-btn"></button>
+              <button id="smart-align-btn"><span>✨ 智能一键重心自动对齐</span></button>
+
+              <input type="number" id="export-cols-input" value="8" />
+            </div>
+
+            <!-- 极简导出决策区 -->
+            <div class="export-card">
+              <h3><span class="card-icon">💾</span>一键复制与导出</h3>
+              <p class="export-desc">智能包围盒重心对齐自动运行中。一键复制或导出为桌宠专用的 1*n 单行平铺大图！</p>
+              
+              <div class="export-actions">
+                <!-- 一键复制大图 -->
+                <button id="copy-sheet-btn" class="export-btn primary-export" disabled>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clipboard-copy"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M16 4h2a2 2 0 0 1 2 2v4"/><path d="M21 14H11"/><path d="m15 10-4 4 4 4"/></svg>
+                  <div class="export-btn-text">
+                    <strong>一键复制拼合动作图</strong>
+                    <span>将 1*n 平铺精灵图复制到剪贴板</span>
+                  </div>
+                </button>
+
+                <!-- 拼接精灵图大图 -->
+                <button id="export-sheet-btn" class="export-btn secondary-export" disabled>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-combine"><rect width="8" height="8" x="2" y="2" rx="2"/><path d="M14 2c1.1 0 2 .9 2 2v4c0 1.1-.9 2-2 2"/><path d="M20 2c1.1 0 2 .9 2 2v4c0 1.1-.9 2-2 2"/><path d="M10 18H5c-1.7 0-3-1.3-3-3v-1"/><path d="M14 22H5c-1.7 0-3-1.3-3-3v-1"/><path d="M20 18h2"/><path d="M20 22h2"/><rect width="8" height="8" x="14" y="14" rx="2"/></svg>
+                  <div class="export-btn-text">
+                    <strong>导出单行 Spritesheet 大图</strong>
+                    <span>拼接所有帧为 1*n 大图并下载</span>
+                  </div>
+                </button>
+                <button id="export-zip-btn" class="export-btn frame-export" disabled>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder-archive"><path d="M10 10v1"/><path d="M10 14v1"/><path d="M10 18v1"/><path d="M10 6V5"/><path d="M10 10H8"/><path d="M10 14H8"/><path d="M10 18H8"/><path d="M10 6H8"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8.9a2 2 0 0 1-1.69-.9L8.6 3.9A2 2 0 0 0 6.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                  <div class="export-btn-text">
+                    <strong>逐帧导出 ZIP 文件</strong>
+                    <span>包含全部 192x208 单帧 PNG 图片</span>
+                  </div>
+                </button>
+              </div>
+              <div class="info-tag-mini" style="display: none !important;">
+                <span id="export-info-text">当前共切出 0 帧</span>
+              </div>
+            </div>
+
+            <div class="publish-card">
+              <div class="publish-card-header">
+                <div>
+                  <h3>导入桌宠 App 并发布</h3>
+                  <p>自动处理绿幕动作图，发布到创意工坊后拉起 LingoPet 写入本地动作。</p>
+                </div>
+                <span id="publish-count-badge">0</span>
+              </div>
+
+              <div class="publish-fields">
+                <label>
+                  <span>目标桌宠 ID</span>
+                  <input id="publish-pet-id-input" type="text" placeholder="例如 nahida" autocomplete="off" />
+                </label>
+                <label>
+                  <span>动作模式</span>
+                  <select id="publish-action-type-select">
+                    <option value="focus">专注模式</option>
+                    <option value="music">音乐律动</option>
+                    <option value="merit">功德模式</option>
+                  </select>
+                </label>
+                <label>
+                  <span>作者</span>
+                  <input id="publish-author-input" type="text" placeholder="匿名创作者" autocomplete="off" />
+                </label>
+                <label>
+                  <span>动作标题</span>
+                  <input id="publish-title-input" type="text" placeholder="默认使用文件名或桌宠+模式" autocomplete="off" />
+                </label>
+              </div>
+
+              <label class="publish-description-field">
+                <span>描述</span>
+                <textarea id="publish-description-input" rows="2" placeholder="可选，作为创意工坊动作描述"></textarea>
+              </label>
+
+              <div class="publish-actions">
+                <button id="add-current-action-btn" class="publish-action-btn" type="button" disabled>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                  <span>加入当前工作台动作</span>
+                </button>
+                <button id="batch-import-actions-btn" class="publish-action-btn secondary" type="button">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
+                  <span>批量导入动作图</span>
+                </button>
+              </div>
+
+              <input id="batch-action-files-input" type="file" accept="image/*" multiple hidden />
+              <div id="publish-items-list" class="publish-items-list"></div>
+              <p id="publish-status-text" class="publish-status-text"></p>
+
+              <button id="publish-actions-btn" class="publish-submit-btn" type="button" disabled>
+                <span>发布并导入 LingoPet</span>
+              </button>
+            </div>
+
+            <!-- 使用说明小贴士 -->
+            <div class="instructions-card">
+              <h3><span class="card-icon">📌</span>极速出图指南</h3>
+              <ol>
+                <li>大模型魔法生成，或粘贴/拖入动作大图。</li>
+                <li>系统会自动检测网格尺寸并启动像素包围盒算法，后台**全自动执行重心居中防抖对齐**！</li>
+                <li>激活去纯色吸管吸去绿幕，或使用橡皮擦手动修正，重心将自动重新居中。</li>
+                <li>点击 **“一键复制”** 或 **“导出大图”**，即刻获得完美的 1*n 单行横向动作精灵图！</li>
+              </ol>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- 挂载逻辑 -->
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
