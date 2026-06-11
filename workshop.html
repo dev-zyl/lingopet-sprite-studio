@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-bubble.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LingoPet Sprite Studio 灵动宠物精灵</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -229,20 +229,6 @@
                 <div style="font-size: 11px; color: var(--text-muted); line-height: 1.5; background: rgba(6, 182, 212, 0.05); border: 1px dashed rgba(6, 182, 212, 0.2); border-radius: 6px; padding: 8px;">
                   📌 <strong>对齐微调指南</strong>：网格完全固定，单帧大小为 <strong>192 x 208 px</strong>。鼠标左键直接<strong>在格子里拖动图片</strong>，转动<strong>鼠标滚轮缩放大小</strong>，可完美手动定位出对齐画面！
                 </div>
-
-                <!-- 隐藏的废弃节点，确保 main.ts 兼容性且不报错 -->
-                <div style="display: none !important;">
-                  <input type="number" id="cols-input" value="8" />
-                  <input type="number" id="rows-input" value="9" />
-                  <span id="grid-cell-size-text">单帧: 192 x 208 px</span>
-                  <h4 id="advanced-grid-toggle">高级网格微调 ▼</h4>
-                  <div id="advanced-grid-controls">
-                    <input type="number" id="offset-x" value="0" />
-                    <input type="number" id="offset-y" value="0" />
-                    <input type="number" id="gap-x" value="0" />
-                    <input type="number" id="gap-y" value="0" />
-                  </div>
-                </div>
               </div>
 
               <!-- 抠图与橡皮擦工具区 -->
@@ -325,7 +311,10 @@
             <div class="preview-box">
               <div class="preview-header">
                 <span>🎬 动作动画实时预览</span>
-                <span class="live-badge">8 FPS</span>
+                <label class="fps-control" title="调整动作预览播放速度">
+                  <span id="fps-val" class="live-badge">8 FPS</span>
+                  <input type="range" id="fps-slider" min="1" max="30" value="8" />
+                </label>
               </div>
               <div class="preview-viewport-wrapper">
                 <div class="preview-viewport">
@@ -334,29 +323,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- 隐藏的废弃节点，确保 main.ts 兼容性且不报错 -->
-            <div style="display: none;">
-              <select id="preview-row-select">
-                <option value="all">all</option>
-              </select>
-              <input type="range" id="fps-slider" min="1" max="30" value="8" />
-              <span id="fps-val">8</span>
-
-              <select id="tune-frame-select">
-                <option value="0">0</option>
-              </select>
-              <button id="tune-up"></button>
-              <button id="tune-down"></button>
-              <button id="tune-left"></button>
-              <button id="tune-right"></button>
-              <span id="tune-status-text">X: 0 px, Y: 0 px</span>
-              <button id="reset-tune-btn"></button>
-              <button id="smart-align-btn"><span>✨ 智能一键重心自动对齐</span></button>
-
-              <input type="number" id="export-cols-input" value="8" />
-            </div>
-
             <!-- 极简导出决策区 -->
             <div class="export-card">
               <h3><span class="card-icon">💾</span>一键复制与导出</h3>
@@ -387,9 +353,6 @@
                     <span>包含全部 192x208 单帧 PNG 图片</span>
                   </div>
                 </button>
-              </div>
-              <div class="info-tag-mini" style="display: none !important;">
-                <span id="export-info-text">当前共切出 0 帧</span>
               </div>
             </div>
 

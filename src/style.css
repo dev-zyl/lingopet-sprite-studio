@@ -99,7 +99,12 @@ body {
 }
 
 .logo-icon {
-  font-size: 26px;
+  display: block;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  border-radius: 999px;
+  background: center / contain no-repeat url("/bubble-icon.png");
   filter: drop-shadow(0 0 10px var(--primary-glow));
 }
 
@@ -1033,6 +1038,27 @@ input[type="range"]::-webkit-slider-thumb:hover {
   border-radius: 3px;
   letter-spacing: 0.5px;
   animation: blink 1.5s infinite;
+}
+
+.fps-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.fps-control .live-badge {
+  min-width: 42px;
+  text-align: center;
+  animation: none;
+}
+
+.fps-control input[type="range"] {
+  width: 72px;
+  height: 4px;
+  margin: 0;
 }
 
 @keyframes blink {
@@ -2524,18 +2550,15 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 .simple-studio .logo-area {
-  gap: 8px;
+  gap: 10px;
 }
 
 .simple-studio .logo-icon {
-  width: 16px;
-  height: 16px;
-  border: 2px solid #ef6f4d;
-  border-radius: 5px;
-  box-shadow:
-    9px 0 0 -3px #2563eb,
-    0 9px 0 -3px #15803d;
-  filter: none;
+  width: 22px;
+  height: 22px;
+  flex-basis: 22px;
+  background-size: contain;
+  filter: drop-shadow(0 2px 6px rgba(16, 185, 129, 0.18));
 }
 
 .simple-studio .app-header h1 {
@@ -2598,9 +2621,19 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 .simple-studio .panel-icon {
-  color: var(--accent);
-  font-size: 15px;
-  font-weight: 800;
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  font-size: 0;
+  border-radius: 5px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.76)),
+    center / 76% 76% no-repeat url("/bubble-icon.png");
+  border: 1px solid rgba(62, 152, 110, 0.28);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.58) inset,
+    0 3px 8px rgba(27, 95, 69, 0.08);
 }
 
 .simple-studio .panel-header h2 {
@@ -2888,6 +2921,11 @@ input[type="range"]::-webkit-slider-thumb:hover {
   box-shadow: inset 0 0 0 1px rgba(73, 99, 91, 0.08);
 }
 
+.simple-studio .fps-control input[type="range"] {
+  width: 72px;
+  height: 4px;
+}
+
 .simple-studio input[type="range"]::-webkit-slider-thumb {
   width: 16px;
   height: 16px;
@@ -2964,8 +3002,9 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 .simple-studio .primary-export {
-  background: #10201c;
-  color: #fff;
+  background: #ffffff;
+  color: #0f5132;
+  border-color: rgba(22, 101, 52, 0.24);
 }
 
 .simple-studio .secondary-export {
@@ -2978,6 +3017,24 @@ input[type="range"]::-webkit-slider-thumb:hover {
   background: #ffffff;
   color: #b45309;
   border-color: rgba(180, 83, 9, 0.18);
+}
+
+.simple-studio .primary-export:hover:not(:disabled) {
+  background: #f0fdf4;
+  color: #0f5132;
+  border-color: rgba(22, 101, 52, 0.34);
+}
+
+.simple-studio .secondary-export:hover:not(:disabled) {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: rgba(37, 99, 235, 0.28);
+}
+
+.simple-studio .frame-export:hover:not(:disabled) {
+  background: #fff7ed;
+  color: #b45309;
+  border-color: rgba(180, 83, 9, 0.28);
 }
 
 .simple-studio .export-btn-text strong {
@@ -3054,4 +3111,363 @@ input[type="range"]::-webkit-slider-thumb:hover {
     width: calc(100% - 24px);
     padding: 22px 16px;
   }
+}
+
+/* workshop keeps the richer publishing flow, but shares the same light visual language */
+.workshop-studio {
+  --bg-color: #eef5f0;
+  --bg-gradient:
+    linear-gradient(135deg, rgba(21, 83, 76, 0.1), transparent 34%),
+    linear-gradient(180deg, #f7fbf5 0%, #eaf3ef 46%, #dce9e8 100%);
+  --glass-bg: rgba(255, 255, 255, 0.84);
+  --glass-border: rgba(73, 99, 91, 0.16);
+  --glass-highlight: rgba(255, 255, 255, 0.95);
+  --primary: #2563eb;
+  --primary-glow: rgba(37, 99, 235, 0.16);
+  --secondary: #ef6f4d;
+  --accent: #15803d;
+  --accent-glow: rgba(21, 128, 61, 0.16);
+  --text-primary: #10201c;
+  --text-secondary: #49635b;
+  --text-muted: #789087;
+  background-color: var(--bg-color);
+}
+
+.workshop-studio #app {
+  max-width: none;
+  padding: 12px;
+  gap: 8px;
+}
+
+.workshop-studio .app-header {
+  min-height: 44px;
+  align-items: center;
+  border-bottom-color: rgba(73, 99, 91, 0.14);
+  padding: 0 4px 8px;
+}
+
+.workshop-studio .logo-area {
+  gap: 10px;
+}
+
+.workshop-studio .logo-icon {
+  width: 22px;
+  height: 22px;
+  flex-basis: 22px;
+  background-size: contain;
+  filter: drop-shadow(0 2px 6px rgba(16, 185, 129, 0.18));
+}
+
+.workshop-studio .app-header h1 {
+  background: none;
+  color: var(--text-primary);
+  -webkit-text-fill-color: currentColor;
+  font-size: 18px;
+  letter-spacing: 0;
+}
+
+.workshop-studio .badge {
+  background: #ecfdf3;
+  border-color: rgba(21, 128, 61, 0.22);
+  color: #166534;
+}
+
+.workshop-studio .subtitle {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.workshop-studio .app-container {
+  gap: 10px;
+}
+
+.workshop-studio .glass-panel {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  box-shadow: 0 18px 50px rgba(36, 54, 48, 0.12);
+}
+
+.workshop-studio .glass-panel:hover {
+  border-color: rgba(73, 99, 91, 0.2);
+  box-shadow: 0 18px 50px rgba(36, 54, 48, 0.12);
+}
+
+.workshop-studio .panel {
+  border-radius: 10px;
+}
+
+.workshop-studio .panel-header {
+  min-height: 42px;
+  padding: 9px 12px;
+  background: rgba(255, 255, 255, 0.58);
+  border-bottom-color: rgba(73, 99, 91, 0.12);
+}
+
+.workshop-studio .panel-icon {
+  color: var(--secondary);
+  filter: none;
+}
+
+.workshop-studio .panel-header h2 {
+  font-size: 14px;
+  letter-spacing: 0;
+  color: var(--text-primary);
+}
+
+.workshop-studio .panel-body {
+  padding: 10px;
+  gap: 10px;
+}
+
+.workshop-studio .drop-zone {
+  margin: 10px;
+  border-color: rgba(37, 99, 235, 0.2);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.54), rgba(255,255,255,0.28)),
+    repeating-linear-gradient(45deg, rgba(21, 128, 61, 0.05) 0 10px, transparent 10px 20px);
+}
+
+.workshop-studio .drop-zone:hover,
+.workshop-studio .drop-zone.dragover {
+  border-color: var(--primary);
+  background-color: rgba(37, 99, 235, 0.04);
+}
+
+.workshop-studio .drop-content {
+  width: min(560px, 90%);
+  padding: 28px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(73, 99, 91, 0.12);
+}
+
+.workshop-studio .drop-content h3 {
+  font-size: 18px;
+}
+
+.workshop-studio .upload-icon {
+  color: var(--primary);
+  filter: none;
+}
+
+.workshop-studio .upload-btn,
+.workshop-studio .generate-sprite-btn {
+  min-height: 42px;
+  border-radius: 8px;
+  background: #10201c;
+  color: #fff;
+  box-shadow: none;
+}
+
+.workshop-studio .upload-btn:hover,
+.workshop-studio .generate-sprite-btn:hover:not(:disabled) {
+  background: #17352f;
+  box-shadow: none;
+}
+
+.workshop-studio .workspace-top-bar {
+  padding: 10px 12px 0;
+}
+
+.workshop-studio .theme-switcher {
+  display: none;
+}
+
+.workshop-studio .action-btn,
+.workshop-studio .picker-btn,
+.workshop-studio .export-btn,
+.workshop-studio .publish-action-btn,
+.workshop-studio .publish-submit-btn,
+.workshop-studio .top-spec-switcher .spec-btn,
+.workshop-studio .spec-btn {
+  border-radius: 8px;
+}
+
+.workshop-studio .action-btn,
+.workshop-studio .picker-btn,
+.workshop-studio .top-spec-switcher .spec-btn,
+.workshop-studio .spec-btn,
+.workshop-studio .publish-fields input,
+.workshop-studio .publish-fields select,
+.workshop-studio .publish-description-field textarea,
+.workshop-studio .publish-item-meta input,
+.workshop-studio .publish-item-meta select {
+  border-color: rgba(73, 99, 91, 0.14);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--text-primary);
+  box-shadow: none;
+}
+
+.workshop-studio .action-btn:hover:not(:disabled),
+.workshop-studio .picker-btn:hover,
+.workshop-studio .top-spec-switcher .spec-btn:hover:not(.active),
+.workshop-studio .spec-btn:hover:not(.active),
+.workshop-studio .publish-action-btn:hover:not(:disabled),
+.workshop-studio .publish-submit-btn:hover:not(:disabled) {
+  border-color: rgba(37, 99, 235, 0.32);
+  background-color: rgba(255, 255, 255, 0.95);
+  color: var(--text-primary);
+  filter: none;
+}
+
+.workshop-studio .top-spec-switcher .spec-btn.active,
+.workshop-studio .spec-btn.active {
+  background: #ffffff !important;
+  border-color: rgba(37, 99, 235, 0.38) !important;
+  color: #12352d !important;
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.08) !important;
+}
+
+.workshop-studio :is(button, input, select, textarea):focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.28);
+  outline-offset: 2px;
+}
+
+.workshop-studio .canvas-wrapper,
+.workshop-studio .preview-viewport-wrapper {
+  border-radius: 8px;
+  border-color: rgba(73, 99, 91, 0.14);
+  background-color: #dbe6e1;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.42);
+}
+
+.workshop-studio .canvas-wrapper {
+  background-image:
+    linear-gradient(45deg, rgba(55, 78, 72, 0.11) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(55, 78, 72, 0.11) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(55, 78, 72, 0.11) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(55, 78, 72, 0.11) 75%);
+}
+
+.workshop-studio .control-card,
+.workshop-studio .preview-box,
+.workshop-studio .api-config-card,
+.workshop-studio .generation-result-card,
+.workshop-studio .ref-image-zone,
+.workshop-studio .export-card {
+  border-radius: 8px;
+  border-color: rgba(73, 99, 91, 0.14);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: none;
+}
+
+.workshop-studio .control-card h3,
+.workshop-studio .result-header {
+  border-color: rgba(73, 99, 91, 0.12);
+  color: var(--text-primary);
+}
+
+.workshop-studio .selected-color-preview-row {
+  border-color: rgba(73, 99, 91, 0.1);
+  background: #fff;
+  color: var(--text-secondary);
+}
+
+.workshop-studio .slider-header,
+.workshop-studio .preview-header,
+.workshop-studio .publish-fields span,
+.workshop-studio .publish-description-field span,
+.workshop-studio .publish-card-header p,
+.workshop-studio .publish-status-text {
+  color: var(--text-secondary);
+}
+
+.workshop-studio input[type="range"] {
+  accent-color: #2563eb;
+  background: #d7e2dc;
+  box-shadow: inset 0 0 0 1px rgba(73, 99, 91, 0.08);
+}
+
+.workshop-studio input[type="range"]::-webkit-slider-thumb {
+  background: #fff;
+  border: 2px solid #2563eb;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
+}
+
+.workshop-studio input[type="range"]::-moz-range-track {
+  background: #d7e2dc;
+}
+
+.workshop-studio input[type="range"]::-moz-range-thumb {
+  background: #fff;
+  border: 2px solid #2563eb;
+}
+
+.workshop-studio .live-badge {
+  background: #fff7ed;
+  color: #c2410c;
+  border-color: rgba(239, 111, 77, 0.22);
+}
+
+.workshop-studio .primary-export,
+.workshop-studio .publish-actions #add-current-action-btn {
+  background: #ffffff;
+  color: #0f5132;
+  border: 1px solid rgba(22, 101, 52, 0.24);
+}
+
+.workshop-studio .secondary-export,
+.workshop-studio .publish-action-btn.secondary,
+.workshop-studio .publish-actions .publish-submit-btn {
+  background: #ffffff;
+  color: #1d4ed8;
+  border: 1px solid rgba(37, 99, 235, 0.18);
+}
+
+.workshop-studio .frame-export {
+  background: #ffffff;
+  color: #b45309;
+  border: 1px solid rgba(180, 83, 9, 0.18);
+}
+
+.workshop-studio .primary-export:hover:not(:disabled),
+.workshop-studio .publish-actions #add-current-action-btn:hover:not(:disabled) {
+  background: #f0fdf4;
+  color: #0f5132;
+  border-color: rgba(22, 101, 52, 0.34);
+}
+
+.workshop-studio .secondary-export:hover:not(:disabled),
+.workshop-studio .publish-action-btn.secondary:hover:not(:disabled),
+.workshop-studio .publish-actions .publish-submit-btn:hover:not(:disabled) {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: rgba(37, 99, 235, 0.28);
+}
+
+.workshop-studio .frame-export:hover:not(:disabled) {
+  background: #fff7ed;
+  color: #b45309;
+  border-color: rgba(180, 83, 9, 0.28);
+}
+
+.workshop-studio .publish-card {
+  gap: 8px;
+  border: 1px solid rgba(73, 99, 91, 0.14);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.workshop-studio .publish-card-header h3 {
+  color: #166534;
+  font-size: 12px;
+}
+
+.workshop-studio #publish-count-badge {
+  border-color: rgba(21, 128, 61, 0.22);
+  background: #ecfdf3;
+  color: #166534;
+}
+
+.workshop-studio .publish-item {
+  border: 1px solid rgba(73, 99, 91, 0.1);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.workshop-studio .publish-item.active {
+  border-color: rgba(37, 99, 235, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.08);
+}
+
+.workshop-studio .publish-item.invalid {
+  border-color: rgba(239, 111, 77, 0.28);
 }

@@ -84,6 +84,8 @@ const eraserFeatherSlider = document.getElementById("eraser-feather-slider") as 
 const eraserFeatherVal = document.getElementById("eraser-feather-val") as HTMLElement;
 
 const previewCanvas = document.getElementById("preview-canvas") as HTMLCanvasElement;
+const fpsSlider = document.getElementById("fps-slider") as HTMLInputElement | null;
+const fpsVal = document.getElementById("fps-val") as HTMLElement | null;
 
 const copySheetBtn = document.getElementById("copy-sheet-btn") as HTMLButtonElement;
 const exportSheetBtn = document.getElementById("export-sheet-btn") as HTMLButtonElement;
@@ -315,6 +317,7 @@ let hasLastEraserPoint = false;
 
 let userGuideX = 60; // 默认偏左自定义对齐辅助线，所有格子内相对同步，支持拖拽
 let userGuideY = 60; // 默认偏上自定义对齐辅助线，所有格子内相对同步，支持拖拽
+const GUIDE_HIT_TOLERANCE = 6;
 let isDraggingGuideX = false;
 let isDraggingGuideY = false;
 
@@ -566,10 +569,10 @@ function createSpriteStandardizer() {
             </label>
           </div>
           <div class="standardizer-actions">
-            <button type="button" data-action="smart-all" class="primary-soft">自动框选全部</button>
-            <button type="button" data-action="smart-current">只重算当前帧</button>
-            <button type="button" data-action="sync-size">当前大小应用到全部</button>
-            <button type="button" data-action="sync-y">当前高度应用到全部</button>
+            <button type="button" data-action="smart-all" class="primary-soft">自动框选</button>
+            <button type="button" data-action="sync-size">框大小同步</button>
+            <button type="button" data-action="sync-y">框高度同步</button>
+            <button type="button" data-action="smart-current">重置当前帧</button>
             <button type="button" data-action="reset">重置裁剪框</button>
           </div>
         </aside>
@@ -1052,29 +1055,31 @@ if (isSimpleStudio) {
 const DEFAULT_ENDPOINT = "https://api.openai.com/v1";
 const DEFAULT_MODEL = "gpt-image-2";
 
-apiEndpointInput.value = localStorage.getItem("vibepet_api_endpoint") || DEFAULT_ENDPOINT;
-apiKeyInput.value = localStorage.getItem("vibepet_api_key") || "";
-apiModelInput.value = localStorage.getItem("vibepet_api_model") || DEFAULT_MODEL;
+if (!isSimpleStudio && apiEndpointInput && apiKeyInput && apiModelInput) {
+  apiEndpointInput.value = localStorage.getItem("vibepet_api_endpoint") || DEFAULT_ENDPOINT;
+  apiKeyInput.value = localStorage.getItem("vibepet_api_key") || "";
+  apiModelInput.value = localStorage.getItem("vibepet_api_model") || DEFAULT_MODEL;
 
-apiEndpointInput.addEventListener("input", () => {
-  localStorage.setItem("vibepet_api_endpoint", apiEndpointInput.value.trim());
-});
-apiKeyInput.addEventListener("input", () => {
-  localStorage.setItem("vibepet_api_key", apiKeyInput.value.trim());
-});
-apiModelInput.addEventListener("input", () => {
-  localStorage.setItem("vibepet_api_model", apiModelInput.value.trim());
-});
+  apiEndpointInput.addEventListener("input", () => {
+    localStorage.setItem("vibepet_api_endpoint", apiEndpointInput.value.trim());
+  });
+  apiKeyInput.addEventListener("input", () => {
+    localStorage.setItem("vibepet_api_key", apiKeyInput.value.trim());
+  });
+  apiModelInput.addEventListener("input", () => {
+    localStorage.setItem("vibepet_api_model", apiModelInput.value.trim());
+  });
+}
 
 // 手风琴折叠
-apiConfigToggle.addEventListener("click", () => {
+apiConfigToggle?.addEventListener("click", () => {
   const isHidden = apiConfigFields.style.display === "none";
   apiConfigFields.style.display = isHidden ? "flex" : "none";
   apiConfigToggle.textContent = isHidden ? "API 接口配置 (展开/折叠) ▲" : "API 接口配置 (展开/折叠) ▼";
 });
 
 // 缁戝畾娴嬭瘯 API 杩為€氭€ф寜閽?
-testConnectionBtn.addEventListener("click", async () => {
+testConnectionBtn?.addEventListener("click", async () => {
   const endpoint = apiEndpointInput.value.trim();
   const key = apiKeyInput.value.trim();
 
@@ -1151,9 +1156,11 @@ testConnectionBtn.addEventListener("click", async () => {
 
 // ── 1. Prompt 模块业务逻辑 ──
 function updatePrompt() {
+  if (!promptTextarea) return;
+
   let basePrompt = PROMPT_DATABASE[currentMode]?.[currentStyle] || "";
   
-  const hasRef = !!refImageImg.src && refPreviewWrapper.style.display !== "none";
+  const hasRef = !!refImageImg?.src && refPreviewWrapper?.style.display !== "none";
 
   if (hasRef) {
     // 采用机器语言指令，极强命令大模型 100% 依从参考图的角色外观、特征、衣服与画风
@@ -1178,7 +1185,7 @@ modeButtons.forEach((btn) => {
     modeButtons.forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     currentMode = btn.dataset.mode || "focus";
-    publishActionTypeSelect.value = currentMode;
+    if (publishActionTypeSelect) publishActionTypeSelect.value = currentMode;
     updatePrompt();
   });
 });
@@ -1192,9 +1199,9 @@ styleButtons.forEach((btn) => {
   });
 });
 
-customDescInput.addEventListener("input", updatePrompt);
+customDescInput?.addEventListener("input", updatePrompt);
 
-copyPromptBtn.addEventListener("click", () => {
+copyPromptBtn?.addEventListener("click", () => {
   navigator.clipboard.writeText(promptTextarea.value)
     .then(() => {
       const span = copyPromptBtn.querySelector("span");
@@ -1216,7 +1223,7 @@ copyPromptBtn.addEventListener("click", () => {
 });
 
 // 绑定大模型魔法生成按钮事件
-generateSpriteBtn.addEventListener("click", async () => {
+generateSpriteBtn?.addEventListener("click", async () => {
   const endpoint = apiEndpointInput.value.trim();
   const key = apiKeyInput.value.trim();
   const model = apiModelInput.value.trim();
@@ -1358,7 +1365,7 @@ generateSpriteBtn.addEventListener("click", async () => {
 });
 
 // 一键载入工作台
-loadToCanvasBtn.addEventListener("click", () => {
+loadToCanvasBtn?.addEventListener("click", () => {
   if (!generationImg.src) return;
 
   const img = new Image();
@@ -1385,24 +1392,24 @@ loadToCanvasBtn.addEventListener("click", () => {
   img.src = generationImg.src;
 });
 
-updatePrompt();
+if (!isSimpleStudio) updatePrompt();
 
 // ── 👥 角色一致性参考图业务逻辑 ──
 let isHoveringRefZone = false;
 
-refImageZone.addEventListener("mouseenter", () => {
+refImageZone?.addEventListener("mouseenter", () => {
   isHoveringRefZone = true;
 });
-refImageZone.addEventListener("mouseleave", () => {
+refImageZone?.addEventListener("mouseleave", () => {
   isHoveringRefZone = false;
 });
 
-refImageZone.addEventListener("click", (e) => {
+refImageZone?.addEventListener("click", (e) => {
   if ((e.target as HTMLElement).id === "clear-ref-btn") return;
   refImageInput.click();
 });
 
-refImageInput.addEventListener("change", (e) => {
+refImageInput?.addEventListener("change", (e) => {
   const files = (e.target as HTMLInputElement).files;
   if (files && files.length > 0) {
     handleRefFile(files[0]);
@@ -1410,16 +1417,16 @@ refImageInput.addEventListener("change", (e) => {
 });
 
 // 拖拽至参考图区域
-refImageZone.addEventListener("dragover", (e) => {
+refImageZone?.addEventListener("dragover", (e) => {
   e.preventDefault();
   refImageZone.style.borderColor = "var(--accent)";
   refImageZone.style.background = "rgba(6, 182, 212, 0.04)";
 });
-refImageZone.addEventListener("dragleave", () => {
+refImageZone?.addEventListener("dragleave", () => {
   refImageZone.style.borderColor = "";
   refImageZone.style.background = "";
 });
-refImageZone.addEventListener("drop", (e) => {
+refImageZone?.addEventListener("drop", (e) => {
   e.preventDefault();
   refImageZone.style.borderColor = "";
   refImageZone.style.background = "";
@@ -1430,7 +1437,7 @@ refImageZone.addEventListener("drop", (e) => {
 });
 
 // 清除参考图
-clearRefBtn.addEventListener("click", (e) => {
+clearRefBtn?.addEventListener("click", (e) => {
   e.stopPropagation();
   refImageImg.src = "";
   refImageInput.value = "";
@@ -1520,7 +1527,7 @@ resetBtn.addEventListener("click", () => {
   exportSheetBtn.setAttribute("disabled", "true");
   copySheetBtn.setAttribute("disabled", "true");
   exportZipBtn.setAttribute("disabled", "true");
-  addCurrentActionBtn.setAttribute("disabled", "true");
+  addCurrentActionBtn?.setAttribute("disabled", "true");
 });
 
 function handleFile(file: File) {
@@ -1618,7 +1625,7 @@ function initWorkspace() {
   exportSheetBtn.removeAttribute("disabled");
   copySheetBtn.removeAttribute("disabled");
   exportZipBtn.removeAttribute("disabled");
-  addCurrentActionBtn.removeAttribute("disabled");
+  addCurrentActionBtn?.removeAttribute("disabled");
 
   // 3. 自适应居中初始化各格子变型数据
   initTransforms();
@@ -1745,6 +1752,10 @@ colorPickerBtn.addEventListener("click", () => {
 
 eraserToolBtn.addEventListener("click", () => {
   if (!rawImage) return;
+  if (isEraserActive) {
+    switchTool("chroma");
+    return;
+  }
   switchTool("eraser");
 });
 
@@ -1922,6 +1933,13 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
     redoBtn.click();
   }
+});
+
+window.addEventListener("keydown", (e) => {
+  if (!rawImage || e.key !== "Escape") return;
+  if (!isEraserActive && !isPickerActive) return;
+  e.preventDefault();
+  switchTool("chroma");
 });
 
 window.addEventListener("keydown", (e) => {
@@ -2141,14 +2159,19 @@ function drawWorkspaceGrid() {
   for (let i = 0; i < spec.frameCount; i++) {
     const { gx, gy } = getFramePosition(i);
     ctx.save();
-    ctx.fillStyle = i === selectedFrameIdx ? "rgba(59, 130, 246, 0.08)" : "rgba(255, 255, 255, 0.08)";
+    ctx.fillStyle = i === selectedFrameIdx ? "rgba(255, 255, 255, 0.18)" : "rgba(255, 255, 255, 0.05)";
     ctx.fillRect(gx + 1, gy + 1, 190, 206);
-    ctx.lineWidth = i === selectedFrameIdx ? 2.5 : 1.5;
-    ctx.strokeStyle = i === selectedFrameIdx ? "rgba(37, 99, 235, 0.95)" : "rgba(14, 165, 233, 0.52)";
+    ctx.lineWidth = i === selectedFrameIdx ? 2 : 1.25;
+    ctx.strokeStyle = i === selectedFrameIdx ? "rgba(93, 127, 116, 0.92)" : "rgba(129, 172, 160, 0.32)";
+    if (i === selectedFrameIdx) {
+      ctx.shadowColor = "rgba(143, 212, 193, 0.32)";
+      ctx.shadowBlur = 12;
+    }
     ctx.beginPath();
     ctx.rect(gx + 1.5, gy + 1.5, 189, 205);
     ctx.stroke();
     if (i === selectedFrameIdx) {
+      ctx.shadowBlur = 0;
       ctx.lineWidth = 1;
       ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
       ctx.strokeRect(gx + 5.5, gy + 5.5, 181, 197);
@@ -2156,11 +2179,10 @@ function drawWorkspaceGrid() {
     ctx.restore();
   }
 
-  ctx.setLineDash([]);
-  ctx.strokeStyle = "rgba(0, 178, 255, 0.95)";
+  ctx.setLineDash([6, 5]);
+  ctx.strokeStyle = "rgba(245, 158, 11, 0.78)";
   ctx.lineWidth = 1;
-  ctx.shadowColor = "rgba(255, 255, 255, 0.72)";
-  ctx.shadowBlur = 1;
+  ctx.shadowBlur = 0;
 
   for (let i = 0; i < spec.frameCount; i++) {
     const { gx, gy } = getFramePosition(i);
@@ -2175,8 +2197,11 @@ function drawWorkspaceGrid() {
     ctx.lineTo(gx + 192, gy + userGuideY + 0.5);
     ctx.stroke();
 
-    ctx.fillStyle = "rgba(0, 178, 255, 0.92)";
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.86)";
+    if (i !== selectedFrameIdx) continue;
+
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(255, 250, 240, 0.98)";
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.95)";
     ctx.lineWidth = 1;
 
     ctx.beginPath();
@@ -2190,8 +2215,12 @@ function drawWorkspaceGrid() {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+
+    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.78)";
   }
 
+  ctx.setLineDash([]);
   ctx.shadowBlur = 0;
 }
 
@@ -2377,10 +2406,12 @@ mainCanvas.addEventListener("mousedown", (e) => {
   }
 
   // 1. 优先判定是否拖拽自定义辅助线 (捕获手柄和线条)
-  const rx = mx % 192;
-  const ry = my % 208;
-  const isNearGuideX = Math.abs(rx - userGuideX) < 8;
-  const isNearGuideY = Math.abs(ry - userGuideY) < 8;
+  const { gx: selectedGx, gy: selectedGy } = getFramePosition(selectedFrameIdx);
+  const rx = mx - selectedGx;
+  const ry = my - selectedGy;
+  const inGuideScope = rx >= -10 && rx <= 202 && ry >= -10 && ry <= 218;
+  const isNearGuideX = inGuideScope && Math.abs(rx - userGuideX) < GUIDE_HIT_TOLERANCE;
+  const isNearGuideY = inGuideScope && Math.abs(ry - userGuideY) < GUIDE_HIT_TOLERANCE;
 
   if (isNearGuideX && !isNearGuideY) {
     isDraggingGuideX = true;
@@ -2446,14 +2477,16 @@ mainCanvas.addEventListener("mousemove", (e) => {
 
   // 1. 优先处理正在拖拽自定义辅助线状态，极速响应
   if (isDraggingGuideX) {
-    const rx = Math.min(Math.max(Math.round(mx % 192), 0), 192);
+    const { gx } = getFramePosition(selectedFrameIdx);
+    const rx = Math.min(Math.max(Math.round(mx - gx), 0), 192);
     userGuideX = rx;
     drawWorkspaceGrid();
     return;
   }
 
   if (isDraggingGuideY) {
-    const ry = Math.min(Math.max(Math.round(my % 208), 0), 208);
+    const { gy } = getFramePosition(selectedFrameIdx);
+    const ry = Math.min(Math.max(Math.round(my - gy), 0), 208);
     userGuideY = ry;
     drawWorkspaceGrid();
     return;
@@ -2461,10 +2494,12 @@ mainCanvas.addEventListener("mousemove", (e) => {
 
   // 2. 如果鼠标在滑动，并且没有处于按压拖拽中，则根据悬停位置更新 cursor 样式
   if (!isDrawingEraser && !isDraggingFrame) {
-    const rx = mx % 192;
-    const ry = my % 208;
-    const isNearX = Math.abs(rx - userGuideX) < 8;
-    const isNearY = Math.abs(ry - userGuideY) < 8;
+    const { gx: selectedGx, gy: selectedGy } = getFramePosition(selectedFrameIdx);
+    const rx = mx - selectedGx;
+    const ry = my - selectedGy;
+    const inGuideScope = rx >= -10 && rx <= 202 && ry >= -10 && ry <= 218;
+    const isNearX = inGuideScope && Math.abs(rx - userGuideX) < GUIDE_HIT_TOLERANCE;
+    const isNearY = inGuideScope && Math.abs(ry - userGuideY) < GUIDE_HIT_TOLERANCE;
 
     if (isNearX && !isNearY) {
       mainCanvas.style.cursor = "col-resize";
@@ -2604,19 +2639,34 @@ mainCanvas.addEventListener("wheel", (e) => {
 let animationTimer: number | null = null;
 let currentFrameIndex = 0;
 
+function getPreviewFps(): number {
+  const rawFps = Number(fpsSlider?.value || 8);
+  return Math.min(Math.max(rawFps, 1), 30);
+}
+
+function updateFpsLabel(): void {
+  if (fpsVal) fpsVal.textContent = `${getPreviewFps()} FPS`;
+}
+
 function startAnimationLoop() {
   if (animationTimer !== null) {
     window.clearInterval(animationTimer);
     animationTimer = null;
   }
 
-  // 默认固定 8 FPS 顺畅回放
-  const interval = 1000 / 8;
+  // FPS slider controls the preview playback speed.
+  const interval = 1000 / getPreviewFps();
 
   animationTimer = window.setInterval(() => {
     playNextFrame();
   }, interval);
 }
+
+fpsSlider?.addEventListener("input", () => {
+  updateFpsLabel();
+  if (rawImage) startAnimationLoop();
+});
+updateFpsLabel();
 
 function playNextFrame() {
   if (!rawImage) return;
@@ -3200,12 +3250,16 @@ function validatePublishItem(item: PublishItem): string {
 }
 
 function setPublishStatus(message = "", isError = false): void {
+  if (!publishStatusText) return;
   publishStatusText.textContent = message;
   publishStatusText.style.color = isError ? "var(--error)" : "var(--text-secondary)";
 }
 
 function clearCurrentActionFields(): void {
   activePublishItemId = "";
+  if (!publishPetIdInput || !publishActionTypeSelect || !publishTitleInput || !publishDescriptionInput) {
+    return;
+  }
   publishPetIdInput.value = "";
   publishActionTypeSelect.value = currentMode;
   publishTitleInput.value = "";
@@ -3305,6 +3359,7 @@ async function syncActivePublishItemFromWorkspace(): Promise<void> {
 }
 
 function updatePublishButtons(): void {
+  if (!publishCountBadge || !addCurrentActionBtn || !publishActionsBtn || !syncToLingoPetBtn) return;
   publishCountBadge.textContent = String(publishItems.length);
   publishActionsBtn.disabled = publishItems.length === 0 || publishItems.every((item) => !!validatePublishItem(item));
   syncToLingoPetBtn.disabled = publishActionsBtn.disabled;
@@ -3315,6 +3370,7 @@ function updatePublishButtons(): void {
 }
 
 function renderPublishItems(): void {
+  if (!publishItemsList) return;
   const previousScrollTop = publishItemsList.scrollTop;
   publishItemsList.replaceChildren();
   for (const item of publishItems) {
@@ -3665,50 +3721,52 @@ async function publishQueuedActions(items = publishItems, publishToWorkshop = fa
   }
 }
 
-publishAuthorInput.value = localStorage.getItem("lingopet_workshop_author") || "";
-publishAuthorInput.addEventListener("input", () => {
-  localStorage.setItem("lingopet_workshop_author", publishAuthorInput.value.trim());
-});
-
-publishActionTypeSelect.addEventListener("change", () => {
-  if (isActionType(publishActionTypeSelect.value)) {
-    currentMode = publishActionTypeSelect.value;
-    modeButtons.forEach((button) => button.classList.toggle("active", button.dataset.mode === currentMode));
-    updatePrompt();
-  }
-  updatePublishButtons();
-});
-
-addCurrentActionBtn.addEventListener("click", () => {
-  void addCurrentWorkspaceToPublishQueue().catch((err) => {
-    console.error(err);
-    setPublishStatus("Failed to add to publish queue: " + (err instanceof Error ? err.message : String(err)), true);
+if (!isSimpleStudio) {
+  publishAuthorInput.value = localStorage.getItem("lingopet_workshop_author") || "";
+  publishAuthorInput.addEventListener("input", () => {
+    localStorage.setItem("lingopet_workshop_author", publishAuthorInput.value.trim());
   });
-});
 
-batchImportActionsBtn.addEventListener("click", () => {
-  batchActionFilesInput.click();
-});
-
-batchActionFilesInput.addEventListener("change", () => {
-  const files = Array.from(batchActionFilesInput.files || []);
-  void addBatchFilesToPublishQueue(files).catch((err) => {
-    console.error(err);
-    setPublishStatus("Batch import failed: " + (err instanceof Error ? err.message : String(err)), true);
+  publishActionTypeSelect.addEventListener("change", () => {
+    if (isActionType(publishActionTypeSelect.value)) {
+      currentMode = publishActionTypeSelect.value;
+      modeButtons.forEach((button) => button.classList.toggle("active", button.dataset.mode === currentMode));
+      updatePrompt();
+    }
+    updatePublishButtons();
   });
-});
 
-publishActionsBtn.addEventListener("click", () => {
-  void publishQueuedActions(publishItems, false);
-});
+  addCurrentActionBtn.addEventListener("click", () => {
+    void addCurrentWorkspaceToPublishQueue().catch((err) => {
+      console.error(err);
+      setPublishStatus("Failed to add to publish queue: " + (err instanceof Error ? err.message : String(err)), true);
+    });
+  });
 
-syncToLingoPetBtn.addEventListener("click", () => {
-  void publishQueuedActions(publishItems, true);
-});
+  batchImportActionsBtn.addEventListener("click", () => {
+    batchActionFilesInput.click();
+  });
 
-[publishPetIdInput, publishTitleInput].forEach((input) => {
-  input.addEventListener("input", updatePublishButtons);
-});
+  batchActionFilesInput.addEventListener("change", () => {
+    const files = Array.from(batchActionFilesInput.files || []);
+    void addBatchFilesToPublishQueue(files).catch((err) => {
+      console.error(err);
+      setPublishStatus("Batch import failed: " + (err instanceof Error ? err.message : String(err)), true);
+    });
+  });
+
+  publishActionsBtn.addEventListener("click", () => {
+    void publishQueuedActions(publishItems, false);
+  });
+
+  syncToLingoPetBtn.addEventListener("click", () => {
+    void publishQueuedActions(publishItems, true);
+  });
+
+  [publishPetIdInput, publishTitleInput].forEach((input) => {
+    input.addEventListener("input", updatePublishButtons);
+  });
+}
 
 copySheetBtn.addEventListener("click", () => {
   const outCanvas = buildRearrangedCanvas();
@@ -3811,7 +3869,7 @@ function resizeWorkspace() {
   const scaleY = (rect.height - padY) / h;
   
   // 取水平和垂直方向的极小值，最大不超过 1.0 作为基础自适应比例
-  const k = Math.min(scaleX, scaleY, 1.0);
+  const k = Math.max(Math.min(scaleX, scaleY), 0.1);
 
   // 最终的真实渲染缩放比 = 自适应比例 * 手动画布缩放系数
   const finalScale = k * canvasZoomFactor;
